@@ -57,6 +57,7 @@ Never publish findings or approve/reject PRs without explicit user confirmation.
   <!-- pr-review:<PR-number>:<finding-id> -->
   ```
 - Post inline comments via `gh api` and summaries via `gh pr comment` or `gh pr review --comment`.
+- Leave commit SHAs unquoted (without backticks, e.g., ee3c1f16) in published comments and review replies so GitHub automatically autolinks them.
 
 ### 6. Report completion
 Summarize:

@@ -87,7 +87,7 @@ When no repository rule requires an ID, use a logical scope from the branch or c
    - [ ] I have checked my code and corrected any misspellings
    ```
 
-   Remove placeholders, include testing evidence, mention relevant project records, and record any intentional checklist exception.
+   Remove placeholders, include testing evidence, mention relevant project records, and record any intentional checklist exception. Leave commit SHAs unquoted (without backticks, e.g., ee3c1f16) in PR bodies so GitHub automatically autolinks them.
 
 6. **Create the PR**:
    Use draft mode by default unless the user asks for ready-for-review.

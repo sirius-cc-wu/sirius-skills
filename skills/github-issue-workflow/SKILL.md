@@ -85,6 +85,7 @@ When reviewing or working an existing issue:
    and state change before writing. Separate facts, assumptions, questions,
    scope/non-goals, acceptance evidence, and traceability. Re-read immediately
    before editing; preserve unrelated content, metadata, comments, and links.
+   Leave commit SHAs unquoted (without backticks, e.g., ee3c1f16) in issue bodies and comments so GitHub automatically autolinks them.
 2. **Apply only explicit, narrow authorization.** Editing, commenting, metadata
    changes, closing, and reopening are external writes. Do not invent labels,
    milestones, projects, assignees, priorities, or dates. Re-fetch and report

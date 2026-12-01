@@ -25,3 +25,4 @@
 
 5. **Confirm & Re-verify**
    - Inspector re-verifies the fix, validates zero compiler warnings, and confirms a clean diff and passing tests.
+   - When posting remediation replies on GitHub PR threads, leave commit SHAs unquoted (without backticks) so GitHub autolinks them.
