@@ -6,7 +6,7 @@ implement behavior, or when verified behavior needs structural improvement.
 When an external specification, scenario set, or proposal appears ready for
 implementation but its approval, uncertainty, or independent oracle is unclear,
 use
-[`assess-development-input`](../../skills/assess-development-input/SKILL.md)
+[`tech-lead`](../../skills/tech-lead/SKILL.md)
 before entering this track.
 
 `test-driven-implementation` is retired. Existing behavior-slice evidence
@@ -60,7 +60,7 @@ review before it stands.
    `all` installation. Give its fresh-context reviewer the smallest artifact and
    explicit contract. Reconcile every finding. If the review exposes an
    incomplete contract, unsupported current-system assumption, or missing
-   authority, stop for `assess-development-input` or the responsible external
+   authority, stop for [`tech-lead`](../../skills/tech-lead/SKILL.md) triage or the responsible external
    process instead of treating adversarial review as design recovery.
 7. Feed implementation discoveries back into durable requirements or design
    artifacts when their represented knowledge changes.

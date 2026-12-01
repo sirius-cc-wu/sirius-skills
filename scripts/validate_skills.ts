@@ -310,7 +310,6 @@ if (!readFileSync(layoutMetadata, "utf-8").includes("$design-repository-artifact
 
 // 11. Template types frontmatter check
 const templateTypes = [
-  ["assess-development-input", "Development Input Assessment"],
   ["vision", "Vision"],
   ["specify-quality-constraints", "Supplementary Specification"],
   ["design-rust-lifecycles", "Rust Lifecycle Design"],

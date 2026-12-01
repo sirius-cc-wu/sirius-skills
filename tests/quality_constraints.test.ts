@@ -44,11 +44,6 @@ describe("quality-constraints", () => {
     expect(profileNames("skill-sets/workflow.txt").has(name)).toBe(false);
     expect(profileNames("skill-sets/reverse-engineering.txt").has(name)).toBe(false);
 
-    for (const relPath of [
-      "skills/assess-development-input/SKILL.md",
-      "catalog/skill-relationships.md",
-    ]) {
-      expect(read(relPath)).toContain(name);
-    }
+    expect(read("catalog/skill-relationships.md")).toContain(name);
   });
 });

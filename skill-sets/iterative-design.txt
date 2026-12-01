@@ -1,4 +1,3 @@
-assess-development-input
 select-technical-artifacts
 design-repository-artifact-layout
 vision

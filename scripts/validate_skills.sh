@@ -212,7 +212,6 @@ test -f "$layout_metadata" || fail "design-repository-artifact-layout missing ag
 grep -Fq '$design-repository-artifact-layout' "$layout_metadata" || fail "artifact layout metadata missing skill invocation"
 
 template_types=(
-  "assess-development-input|Development Input Assessment"
   "vision|Vision"
   "specify-quality-constraints|Supplementary Specification"
   "design-rust-lifecycles|Rust Lifecycle Design"

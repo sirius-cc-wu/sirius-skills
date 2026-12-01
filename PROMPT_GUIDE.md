@@ -7,10 +7,9 @@ state when they matter.
 When the owner is unclear, start with routing instead of guessing:
 
 ```text
-Use assess-development-input to route this request. Select exactly one initial
-Sirius skill, external add-on, repository-native process, or responsible
-prerequisite from its content, authority, uncertainty, and risk. Explain the
-choice, preserve stated approval and non-goals, and do not execute the handoff.
+Use tech-lead to triage this request via the 3-Tier Sizing Gate, select the
+matching playbook, and establish execution boundaries without implementing
+code directly.
 ```
 
 ## Repository workflow

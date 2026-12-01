@@ -29,8 +29,8 @@
     ],
     "negative": [
       {
-        "prompt": "Assess whether this customer input has clear readiness, decision authority, and technical constraints.",
-        "owner": "assess-development-input"
+        "prompt": "Route this incoming engineering request through the playbook matrix, isolate worktrees, and coordinate builder agents.",
+        "owner": "tech-lead"
       },
       {
         "prompt": "Define measurable privacy, accessibility, retention, and availability requirements for this approved customer portal.",

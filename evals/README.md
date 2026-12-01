@@ -26,7 +26,6 @@ The active catalog covers all 17 deployable skills:
 - `audit-pr-scope`
 - `select-technical-artifacts`
 - `design-repository-artifact-layout`
-- `assess-development-input`
 - `vision`
 - `specify-quality-constraints`
 - `software-design-language-adaptation`

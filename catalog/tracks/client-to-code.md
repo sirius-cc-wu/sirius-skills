@@ -17,10 +17,10 @@ those historical artifact types merely because their skills are retired.
    external process. Preserve sources, authority, approval state, conflicts,
    confidentiality, and unresolved decisions.
 2. Use
-   [`assess-development-input`](../../skills/assess-development-input/SKILL.md)
-   when the externally produced material's readiness or Sirius entry point is
-   unclear. It may return another external prerequisite instead of forcing a
-   Sirius owner.
+   [`tech-lead`](../../skills/tech-lead/SKILL.md)
+   when the externally produced material's readiness or playbook scope needs
+   intake triage. Stop for an external prerequisite if required stakeholder
+   validation is missing.
 3. Use external `idea-refine` to prepare a candidate direction or business-case
    hypothesis when needed. It does not approve the direction.
 4. Use [`vision`](../../skills/vision/SKILL.md)

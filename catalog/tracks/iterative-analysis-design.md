@@ -8,9 +8,8 @@ rather than following a mandatory artifact or object-design sequence.
 
 When the initial owner is unclear, several routes appear plausible, or an input
 may lack sufficient authority, first use
-[`assess-development-input`](../../skills/assess-development-input/SKILL.md).
-The assessment may route directly to a localized specialist, implementation,
-review, repository workflow, or an external prerequisite. Enter this track only
+[`tech-lead`](../../skills/tech-lead/SKILL.md)
+to triage the request into the matching playbook or prerequisite stop condition. Enter this track only
 when the selected objective requires coordinated analysis, design,
 implementation, verification, or iteration boundaries.
 
@@ -42,13 +41,12 @@ At each baseline, identify the canonical owner, revision, lifecycle status,
 and authority for every material behavior, rule, constraint, quality, and
 decision. Treat code, tests, observations, and historical iteration records as
 evidence rather than approved intent. Return unclear readiness to
-`assess-development-input`. When a bounded evidence set has unresolved
-implications, conflicts, or decision status, stop for the responsible external
+[`tech-lead`](../../skills/tech-lead/SKILL.md) or stop for the responsible external
 stakeholder-validation prerequisite. Reapply artifact selection when enabling
 behavior gains reuse, a new consumer, or an independent lifecycle.
 
 Within an active iteration, choose the narrowest specialist for each material
-question. `assess-development-input` owns initial routing, and the coordinator's
+question. [`tech-lead`](../../skills/tech-lead/SKILL.md) owns initial playbook routing, and the coordinator's
 **In-Iteration Routing** tree owns specialist selection after entry. This table
 summarizes those handoffs:
 

@@ -31,10 +31,11 @@ The external process must:
 - avoid converting current implementation or tests into approved intent.
 
 Use
-[`assess-development-input`](../../skills/assess-development-input/SKILL.md)
-when requirements-shaped material depends on current-system claims and its
-Sirius readiness or next owner is unclear. The assessment must return an
-external prerequisite when those claims still lack sufficient evidence.
+[`recover-specification`](../../skills/recover-specification/SKILL.md)
+(or [`tech-lead`](../../skills/tech-lead/SKILL.md) for playbook routing)
+when requirements-shaped material depends on current-system claims whose
+evidence or ownership is unclear, stopping for an external prerequisite if
+sufficient evidence is still missing.
 
 ## Active Support
 

@@ -7,7 +7,6 @@ audit-vestigial-contracts
 audit-pr-scope
 select-technical-artifacts
 design-repository-artifact-layout
-assess-development-input
 vision
 specify-quality-constraints
 software-design-language-adaptation

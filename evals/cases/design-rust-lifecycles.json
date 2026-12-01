@@ -25,8 +25,8 @@
         "owner": "specify-quality-constraints"
       },
       {
-        "prompt": "Assess whether this complex test-environment refactoring proposal has adequate boundary clarity and readiness before proceeding",
-        "owner": "assess-development-input"
+        "prompt": "Route this incoming engineering request through the playbook matrix, isolate worktrees, and orchestrate builder agents",
+        "owner": "tech-lead"
       }
     ]
   },

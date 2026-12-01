@@ -21,8 +21,8 @@
         "owner": "design-repository-artifact-layout"
       },
       {
-        "prompt": "Evaluate whether this user input is ready for development or needs further analysis and review.",
-        "owner": "assess-development-input"
+        "prompt": "Route this incoming engineering goal through the playbook matrix, provision isolated worktrees, and orchestrate builder agents.",
+        "owner": "tech-lead"
       }
     ]
   },

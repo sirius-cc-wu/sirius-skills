@@ -150,13 +150,7 @@ merge-required findings to a fixer, starts a fresh review after each fix, and
 preserves human control of publication and merge actions. Its PlantUML diagrams
 show the role boundaries and iterative handoffs.
 
-Use `assess-development-input` at task intake when the correct owner is unclear,
-several skills appear plausible, or an existing input may not be ready. It
-routes the first material question to one Sirius skill, external add-on,
-repository-native process, or responsible prerequisite without imposing a
-lifecycle or executing the handoff. Use `iterative-risk-driven-development`
-only after the initial route is known and one approved objective requires
-coordinated specialist work.
+Use `tech-lead` at task intake to classify the request through the 3-Tier Sizing Gate, select the matching playbook, and coordinate isolated builder worktrees without writing application code in chat.
 
 Use `design-software-architecture` when approved behavior, constraints, and
 measurable quality scenarios require decisions about major components, data
@@ -186,8 +180,8 @@ explores alternatives and produces a confirmed candidate-direction one-pager.
 Choose one candidate-direction artifact. Use `docs/ideas/` for an idea
 one-pager from `idea-refine`. Use a feature path only when local governance
 defines it. Do not create a new proposal artifact. The result remains candidate
-input, not organizational approval. Use `assess-development-input` only when
-its next Sirius owner is unclear. `just install <target-project> all` or
+input, not organizational approval. Use `tech-lead` when routing the approved
+candidate into a playbook. `just install <target-project> all` or
 `just install-global all` provides these two skills as external add-ons; they
 are not Sirius catalog entries or named-profile members.
 
@@ -209,9 +203,8 @@ measurable quality requirements and binding constraints to
 `requirements-synthesis-validation`, and `implementation-slice-briefing` are
 retired. Existing evidence records, requirements briefs, and implementation
 briefs remain valid at their recorded revisions. Gather and validate stakeholder
-knowledge through the responsible external process. Use
-`assess-development-input` when externally produced material needs a Sirius
-readiness decision or entry point. Hand approved behavior or design directly to
+knowledge through the responsible external process. Use `tech-lead`
+when externally produced material needs playbook sizing or intake routing. Hand approved behavior or design directly to
 the narrowest active analysis skill or repository-native implementation process
 with its authority, non-goals, uncertainty, verification, and stop conditions
 intact.
@@ -219,8 +212,8 @@ intact.
 `behavior-driven-specification` is retired. Existing behavior specifications
 and scenario sets remain valid at their recorded revisions. Keep new approved
 examples and boundary cases with their canonical requirement, use case,
-contract, or executable test. Use `assess-development-input` when their
-readiness or next Sirius owner is unclear. When approved examples already
+contract, or executable test. Use `tech-lead` when their
+readiness or playbook scope is unclear. When approved examples already
 provide an independent oracle, follow repository-native implementation and
 verification guidance.
 
@@ -249,8 +242,8 @@ undocumented current design by itself.
 `reconcile-recovered-design` are retired. Existing surveys, recovered behavior
 and architecture, reconciliation records, and fixed-revision evidence remain
 valid. Use a responsible external process when current-system behavior or
-architecture needs new evidence. Use `assess-development-input` when material
-that depends on current-system claims needs a Sirius readiness decision. The
+architecture needs new evidence. Use `recover-specification` (or `tech-lead`
+for playbook routing) when material that depends on current-system claims needs a prescriptive specification or readiness decision. The
 `reverse-engineering` compatibility profile installs
 `select-technical-artifacts` and `design-repository-artifact-layout` for
 artifact disposition and placement, and `recover-specification` for

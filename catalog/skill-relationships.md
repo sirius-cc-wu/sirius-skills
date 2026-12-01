@@ -48,7 +48,7 @@ spec-driven-development
 ]
 rectangle assess #FFF4CC [
 **Sirius · Intake**
-assess-development-input
+tech-lead
 ]
 rectangle iterative <<coordinator>> [
 **Sirius · Iterative Coordination**
@@ -186,9 +186,7 @@ create a second document for a direction that already has one. Requester
 confirmation is not organizational approval. Use `vision` when
 the project needs a durable vision, non-goals, or accept-or-resist policy. Route
 a business case, feasibility commitment, or investment decision to the
-responsible external product or portfolio process. Use the dashed edge to
-`assess-development-input` only when the artifact's next Sirius owner is
-unclear.
+responsible external product or portfolio process. Use `tech-lead` when routing an approved artifact into a playbook.
 
 Use `spec-driven-development` when a confirmed direction needs an
 implementation-ready specification before Sirius intake and execution. Skip it
@@ -211,7 +209,7 @@ Use `doubt-driven-development` with the `all` installation when a non-trivial
 in-flight decision or claim needs fresh-context adversarial review. It can
 expose an incomplete contract or missing current-system evidence, but it does
 not recover undocumented design. Return those gaps to
-`assess-development-input` or the responsible external process.
+`tech-lead` (for playbook routing) or the responsible external process.
 
 Use `code-review-and-quality` with the `all` installation for formal review.
 Route readability and local-complexity findings to `code-simplification`,
@@ -284,14 +282,11 @@ implementation-facing design.
 
 ## Development routing
 
-`assess-development-input` owns operational entry routing. Use it when an
-incoming task or artifact has no clear owner, when several skills appear
-plausible, or when readiness and authority may block progress. It selects one
-initial Sirius skill, external add-on, repository-native process, or responsible
-prerequisite from the first material question. It does not impose a lifecycle,
-rewrite source material, execute the handoff, or replace specialist selection
-inside an active iteration. The diagrams in this document visualize that
-routing; they are not its executable owner.
+`tech-lead` owns operational intake routing via the 3-Tier Sizing Gate. Use it
+when an incoming task or artifact has no clear owner, when several playbooks
+appear plausible, or when readiness and authority may block progress. Note that
+`assess-development-input` is retired. The diagrams in this document visualize
+routing relationships; they are not an executable runtime.
 
 A common cross-repository path uses the external
 [`interview-me`](https://github.com/addyosmani/agent-skills/blob/5a1b82d6445d1e2f0abeea1072851419a50c0e5c/skills/interview-me/SKILL.md),
@@ -303,7 +298,7 @@ and
 interview-me, when intent is unclear
   → idea-refine, when the direction needs exploration
   → spec-driven-development, when an implementation specification is needed
-  → assess-development-input, only when the next Sirius owner is unclear
+  → tech-lead, to route the approved objective into a playbook
 ```
 
 These handoffs depend on output meaning, not shared runtime state. Confirmed
@@ -337,8 +332,8 @@ consequential proposed, accepted, or superseding architecture choice to external
 The five Sirius recovery skills are retired. Existing fixed-revision recovery
 artifacts remain valid. Use a responsible external process when current
 behavior, architecture, deployment, state, or constraints need new evidence.
-`assess-development-input` returns that external prerequisite when an incoming
-task or artifact depends on unsupported current-system claims.
+Route missing-evidence tasks to a responsible external recovery process or
+[`recover-specification`](../skills/recover-specification/SKILL.md) before entering execution.
 
 Read the [Reverse Engineering track](tracks/reverse-engineering.md) for
 compatibility-profile behavior, evidence safeguards, artifact disposition, and
@@ -712,10 +707,8 @@ apply.
 retired. Sirius now enters this path after the responsible external process has
 gathered evidence and validated the needed decisions.
 
-`assess-development-input` can assess externally produced requirements-shaped
-material and select one Sirius entry point. It cannot gather stakeholder
-evidence, validate requirements, or invent a missing handoff. When those gaps
-block progress, it returns an external prerequisite.
+`tech-lead` triages externally produced requirements-shaped
+material and selects the appropriate playbook or prerequisite stop condition.
 
 The [Client to Code track](tracks/client-to-code.md) documents the active route
 from externally validated input to analysis and implementation. The

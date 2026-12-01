@@ -330,7 +330,7 @@ describe("manage_installed_skills", () => {
       )
     );
 
-    expect(retirements.length).toBe(84);
+    expect(retirements.length).toBe(85);
     for (const name of activeNames) {
       expect(retiredNames.has(name)).toBe(false);
     }
