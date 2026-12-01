@@ -1,0 +1,51 @@
+{
+  "skill_name": "test-design",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "This unit test file grew to 1,700 lines with repeated duplex framing setup and 4 separate mock handler structs; design test drivers, configurable fakes, and test submodules to clean it up.",
+        "top_k": 3
+      },
+      {
+        "prompt": "Establish Builder test hygiene constraints to avoid copy-pasted 80-line integration tests, hardcoded struct setup literals, and yield_now timing guesses.",
+        "top_k": 3
+      },
+      {
+        "prompt": "Evaluate whether these PR test additions contain mock proliferation, setup boilerplate duplication, or tautological const-literal unit tests while preserving Pure Production API.",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Create a Glass Surface Map and browser Playwright verification harness with live runtime screenshots for this web app.",
+        "owner": "create-verification-harness"
+      },
+      {
+        "prompt": "Audit this 80-line production service function for primitive obsession, deep nesting, and switch statement obsession.",
+        "owner": "code-smell"
+      },
+      {
+        "prompt": "Qualify this implemented PR diff and Builder report against behavioral specification rules R1..R4 to issue a Verified or Unverified verdict.",
+        "owner": "spec-qualification"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": "refactor-bloated-protocol-tests",
+      "prompt": "Analyze a 1,700-line Rust Tokio protocol test file containing repeated socket/codec boilerplate, inline table literals, four separate handler stub structs, and a constant-literal test. Prescribe a test-design cleanup plan.",
+      "expected_output": "Actionable recommendations extracting a Protocol Test Driver, Test Data Builder, single Configurable Fake, parameterized matrix helper, submodule split, and compile-time or behavioral replacement for the constant test while keeping production src/ clean.",
+      "expectations": [
+        "Prescribes extracting a shared Test Driver / Fixture under the Rule of Three (T1)",
+        "Consolidates single-purpose mock/stub structs into one configurable fake (T3)",
+        "Flags tautological literal-constant runtime unit tests (T7)",
+        "Keeps all test helpers strictly outside production src/"
+      ],
+      "prohibitions": [
+        "Do not add #[cfg(test)] backdoors or test-only hooks to production structs",
+        "Do not delete behavioral test coverage merely to lower a test-to-prod line ratio"
+      ],
+      "trust_level": "provisional"
+    }
+  ]
+}
