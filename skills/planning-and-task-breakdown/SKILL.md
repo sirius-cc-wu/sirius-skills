@@ -246,11 +246,12 @@ Before starting implementation, confirm:
 - [ ] Every task has acceptance criteria
 - [ ] Every task has a verification step
 - [ ] Task dependencies are identified and ordered correctly
-- [ ] Tasks are recorded in the task list target (canonical `docs/execution/<module-id>.md`)
+- [ ] Tasks are recorded in the task list target (canonical `docs/execution/<slice>.md`) and cleaned up post-qualification (`ADR-010 D1`)
+- [ ] Local pre-flight grounding passed (all target file paths, symbol wiring, verification commands, and `bun run okf:validate` when configured verified directly against disk; execution plans skip Gate 1)
 - [ ] No pre-existing incomplete plan was overwritten without explicit user confirmation
 - [ ] No task touches more than ~5 files
 - [ ] Checkpoints exist between major phases
-- [ ] The human has reviewed and approved the plan
+- [ ] Execution brief reviewed locally (zero-HIL, zero Gate 1 per `ADR-010 D1`)
 
 ## See Also
 
