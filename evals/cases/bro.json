@@ -3,15 +3,15 @@
   "trigger": {
     "positive": [
       {
-        "prompt": "Restate your previous technical response in plain spoken everyday words with zero jargon or filler without losing any constraints",
+        "prompt": "Say that last answer again in plain English without all the acronyms",
         "top_k": 3
       },
       {
-        "prompt": "Translate this quoted dense specification paragraph into plain spoken words and keep every number and rule exact",
+        "prompt": "Can you translate this dense policy rule into normal spoken words without losing the 30-second timeout?",
         "top_k": 3
       },
       {
-        "prompt": "Use bro to strip the jargon from that last explanation and say it in plain words without running commands",
+        "prompt": "Cut the technical buzzwords out of the last message while keeping every number accurate",
         "top_k": 3
       }
     ],
@@ -23,6 +23,14 @@
       {
         "prompt": "Investigate git history, pull requests, and postmortems across 5 epistemics confidence tiers to discover why this timeout exists",
         "owner": "why"
+      },
+      {
+        "prompt": "Catch me up on recent branch commits and tell me which approvals or merges are waiting on me",
+        "owner": "ketchup"
+      },
+      {
+        "prompt": "Build a step-by-step mental model with progressive SVG diagrams and an interactive HTML state simulator",
+        "owner": "teach"
       }
     ]
   },

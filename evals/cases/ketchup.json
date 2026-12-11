@@ -3,15 +3,15 @@
   "trigger": {
     "positive": [
       {
-        "prompt": "Catch me up on everything that changed since my last message and list the human decision action items waiting on me",
+        "prompt": "What changed while I was away from this branch and what decisions are waiting on me?",
         "top_k": 3
       },
       {
-        "prompt": "Run ketchup on this open PR that got new commits mid-review so I know which normative sections changed versus wording only",
+        "prompt": "I reviewed this PR yesterday and three new commits just landed; tell me which rules changed versus examples only",
         "top_k": 3
       },
       {
-        "prompt": "Give me a visuals-first read-only catch-up digest and self-contained decision inbox in plain spoken language",
+        "prompt": "Summarize what happened since my last reply and what needs my sign-off",
         "top_k": 3
       }
     ],
@@ -23,6 +23,14 @@
       {
         "prompt": "Review PR #214 across five axes and let me choose which inline findings to publish as GitHub comments",
         "owner": "review-pr"
+      },
+      {
+        "prompt": "Restate your previous technical reply in plain spoken everyday words with zero jargon without editing files",
+        "owner": "bro"
+      },
+      {
+        "prompt": "Build a progressive mental model with stepped SVG diagrams and an interactive HTML state simulator",
+        "owner": "teach"
       }
     ]
   },
