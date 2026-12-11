@@ -3,15 +3,15 @@
   "trigger": {
     "positive": [
       {
-        "prompt": "Teach me how the retry backoff state machine works with a progressive mental model starting from the smallest complete answer",
+        "prompt": "Help me build an intuition for how the retry backoff state machine works from the ground up",
         "top_k": 3
       },
       {
-        "prompt": "Build a --browser interactive HTML lab with SVG build-up diagrams and a state simulator to teach me this scheduler",
+        "prompt": "Build an interactive local HTML page with step-by-step SVG diagrams so I can play with this scheduler's burst limits",
         "top_k": 3
       },
       {
-        "prompt": "Teach me how these 4 moving parts assemble using progressive mental-model layers and build-up diagrams",
+        "prompt": "Explain these 4 moving pieces one layer at a time with build-up diagrams",
         "top_k": 3
       }
     ],
@@ -23,6 +23,14 @@
       {
         "prompt": "Investigate git history, PR discussions, and postmortems to discover why this rate limit constant was added",
         "owner": "why"
+      },
+      {
+        "prompt": "Restate that quoted policy rule in plain spoken everyday words with zero jargon and without losing constraints",
+        "owner": "bro"
+      },
+      {
+        "prompt": "Give me a read-only catch-up summary of PR deltas since my last message and list waiting action items",
+        "owner": "ketchup"
       }
     ]
   },
