@@ -17,3 +17,4 @@
 3. **Deliverable**
    - Provide cited, evidence-backed findings and recommendations.
    - If an architectural decision or invariant boundary change emerges, recommend transitioning to **Playbook 1 (Architectural)**.
+   - If the goal is to establish normative requirements, architecture documentation, and ADRs for an existing codebase, transition to **Playbook 10 (Brownfield Specification Recovery)**.

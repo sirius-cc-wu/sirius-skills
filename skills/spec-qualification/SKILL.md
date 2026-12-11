@@ -25,17 +25,21 @@ To prevent hallucinated quotes, wrong line numbers, unbacked coverage claims, or
 2. **Post-Compaction Re-Read**: After a context compaction, or when resuming from a summary, a reviewer must run its inspection commands again before reporting any quote, line number, status, or structural reference (such as a rule ID `R1..Rn` or a conformance table row). It must never write its report without tool calls after a compaction.
 3. **Checklist-Backed Coverage Evidence & Review Lanes**: Every count, breakdown, or coverage claim (e.g., "100% Example Mapping rule coverage" or "all N rows verified") must come from command output of the same run, and the report must list the files and commands inspected. The orchestrator must pass the list of specification rules (`R1, R2, ...`) or conformance rows as an explicit checklist, and the reviewer must answer each checklist item with the command it ran and the result. When two or more reviewers run, the orchestrator may assign each reviewer a focused review lane whose checklists together cover the whole scope.
 4. **Class-Once Findings & Invariant-Complete Remediation**: Each reviewer finding about a defect must state the invariant that the defect breaks and list every sibling site in the reviewed artifacts where the same invariant is broken or must hold. When routing to PB-5 remediation, the brief must carry the invariant and every sibling site so the Builder fixes all of them in one round.
-5. **Orchestrator Verification, Bounded Retries & Convergence**: Before issuing a canonical `VERIFIED` or `UNVERIFIED` verdict, the orchestrator must verify every cited quote, line number, status, structural reference, and coverage count against its source file (and tool trace where available). Any missing report or unreviewed scope must be re-run **at most once** before asking the operator, and the gate must never pass with unreviewed scope. A gate runs at most `review.max_rounds` fix rounds (default 3) on one artifact set; if the last allowed round still requires a change, or if a finding repeats a previously fixed causal theme, the orchestrator stops, records `converged: false` (when at the round limit), and escalates to the operator with the five-element format (original requirement, requested change and whether it adds to the contract, smallest compliant change, consequences of accepting/declining, and recommendation).
+5. **Orchestrator Verification, Bounded Retries & Convergence**: Before issuing a canonical `VERIFIED` or `UNVERIFIED` verdict, the orchestrator must verify every cited quote, line number, status, structural reference, and coverage count against its source file (and tool trace where available). Any missing report or unreviewed scope must be re-run **at most once** before asking the operator, and the gate must never pass with unreviewed scope. A gate runs at most `review.max_rounds` fix rounds (default 2) on one artifact set; if the last allowed round still requires a change, or if a finding repeats a previously fixed causal theme, the orchestrator stops, records `converged: false` (when at the round limit), and escalates to the operator with the five-element format (original requirement, requested change and whether it adds to the contract, smallest compliant change, consequences of accepting/declining, and recommendation).
 
 ---
 
 ## Required Ingest Artifacts
 
 Before qualifying a change, obtain and review:
-1. **Normative Behavioral Specification**: System operations, postconditions, and Example Mapping rules ($R_1, R_2, \dots$).
-2. **Governing Architecture Decision Record (ADR)**: Boundary invariants, prohibited shortcuts, and layer rules.
+1. **Normative Behavioral Specification & Living Architecture**: `docs/requirements/<module-id>.md` (system operations, postconditions, and Example Mapping rules $R_1, R_2, \dots$) and `docs/architecture/<subsystem>.md` (boundaries, internal seams, and native rules `A1..An`).
+2. **Pre-Existing Governing ADRs**: Boundary invariants, prohibited shortcuts, and layer rules from accepted ADRs governing the subsystem (new ADRs for the current change are authored post-Gate 2 at Stage 5). Gate 2 audits against `docs/requirements/`, `docs/architecture/`, and active clauses of pre-existing `accepted` ADRs, **excluding**:
+   - clauses explicitly marked amended by an `Amended on` banner on an `accepted` ADR pointing to a newer `accepted` ADR, and
+   - older ADR invariants recorded in the human-approved HIL #2 `docs/architecture/<subsystem>.md` (`## Pending ADR Supersessions` note merged via the HIL #2 PR) passed via `--context docs/architecture/<subsystem>.md` to both Gate 2 lanes (never an unapproved zero-HIL `docs/execution/` waiver alone; carried across intermediate stacked slices until Thinker ships the amending/superseding ADR and cleans up the blueprint note after the terminal slice passes Gate 2, mandatory even when `--no-adr` is set).
 3. **Execution Report**: Test runner output, pass/fail counts, and commit hashes.
 4. **Code Diff**: All modified production and test files.
+
+> **Never Qualify Against Proposals**: Do **not** qualify implementations against frozen point-in-time proposals (`docs/proposals/`, `docs/rfcs/`, or `docs/intent/`). Proposals are historical decision inputs, not living specifications; only accepted Layer 2 artifacts (`docs/requirements/`, `docs/architecture/`) and pre-existing accepted ADRs (`docs/decisions/`) govern Gate 2 verdicts. Treat `docs/glossary.md` / `docs/glossary/` strictly as terminology context.
 
 ---
 
@@ -50,8 +54,8 @@ Before qualifying a change, obtain and review:
 - Inspect test source code: tests must prove observable postconditions, state transitions, or domain events.
 - Reject vacuous assertions (e.g. `expect(true).toBe(true)`), tautologies, or assertions that test only mock mechanics rather than domain outcomes.
 
-### 3. ADR Invariant Fidelity
-- Inspect production code diff against governing ADRs.
+### 3. Architecture & ADR Invariant Fidelity
+- Inspect production code diff against `docs/architecture/` (native rules `A1..An`) and un-superseded, un-amended clauses of `accepted` ADRs (excluding invariants recorded in the human-approved HIL #2 `docs/architecture/` `## Pending ADR Supersessions` note).
 - Verify that declared architectural boundaries (e.g. Hexagonal ports & adapters, domain isolation, aggregate consistency boundaries) are preserved.
 - Reject unauthorized shortcuts, bypassing of defined adapters, or unapproved dependencies.
 
@@ -91,7 +95,7 @@ Execution Report + Diff + Rule Checklist (R1..Rn)
 [Step 2: Assertion Authenticity] ─► Verify tests prove real domain postconditions (file:line citations)
            │
            ▼
-[Step 3: ADR Invariant Audit] ────► Verify declared architectural constraints (file:line citations)
+[Step 3: Arch & ADR Audit] ────────► Verify declared architectural constraints (file:line citations)
            │
            ▼
 [Step 4: Anti-Phantom Audit] ─────► Verify live production callers for all new code
@@ -124,11 +128,11 @@ Route findings deterministically to the responsible phase:
 | :--- | :--- | :--- | :--- |
 | **Implementation Defect** | Test failed, vacuous assertion, missing edge case | **Implementation** | Fix implementation or add genuine test assertions. |
 | **Phantom Code** | New production function has no caller outside unit tests | **Implementation** | Connect capability to live execution path or remove dead code. |
-| **Architectural Breach** | Violated ADR pattern, unauthorized dependency | **Implementation** | Refactor code to conform to the governing ADR. |
+| **Architectural Breach** | Violated architecture seam, ADR pattern, or unauthorized dependency | **Implementation** | Refactor code to comply with `docs/architecture/` and un-superseded, un-amended `accepted` ADRs (never revert an invariant recorded in the human-approved HIL #2 `docs/architecture/` `## Pending ADR Supersessions` note). |
 | **Test Intrusion / Visibility Leak** | Test backdoor, test hook in production, visibility mismatch | **Implementation** | Move test utilities to test modules, expose pure DI seam, match visibility. |
 | **Compiler Warning** | Escaped compiler or linter warning under fatal flags | **Implementation** | Fix warnings with fatal warning flags enabled. |
-| **Specification Gap** | Contradictory rules, missing error contracts | **Requirements / Contracts** | Clarify or amend the specification rules. |
-| **Architectural Defect** | ADR invariant proves infeasible or contradictory | **Architecture / ADR** | Author an amending ADR. |
+| **Specification Gap** | Contradictory rules, missing error contracts | **Spec Author (HIL #1 Re-Entry)** | Halt and land an HIL #1 requirements-amendment PR (plus a fresh HIL #2 PR if architecture changes), rebase the slice branch, update `docs/execution/<slice>.md`, and run local pre-flight grounding before resuming. |
+| **Architectural Defect** | Living architecture or un-superseded accepted ADR proves infeasible or contradictory | **Architecture / ADR** | Halt and land a fresh HIL #2 `docs/<arch-slug>` PR (rebase slice, update `docs/execution/<slice>.md`, run local pre-flight grounding), and author a superseding/amending ADR if amending an existing accepted ADR. |
 
 ---
 
@@ -144,8 +148,8 @@ description: "Specification qualification audit for [Slice/Module Name] against 
 status: "accepted" # accepted if VERIFIED, draft if UNVERIFIED
 date: "YYYY-MM-DD"
 requirements: "[path/to/docs/requirements/<module-id>.md]"
-contract: "[path/to/docs/contracts/<module-id>.md]"
-governing_adr: "[path/to/docs/decisions/adr-XXX-*.md]"
+architecture: "[path/to/docs/architecture/<subsystem>.md]"
+governing_adrs: "[path(s) to docs/decisions/adr-XXX-*.md, or none]"
 implementation_revision: "[commit SHA]"
 verdict: "[VERIFIED | UNVERIFIED]"
 generated: { by: "agent/thinker", at: "YYYY-MM-DDTHH:MM:SSZ" }
@@ -172,7 +176,7 @@ verified: { by: "human:sirius", at: "YYYY-MM-DDTHH:MM:SSZ" }
 - [ ] Assertions verify observable state changes/events, not mock mechanics.
 - [ ] Zero vacuous, tautological, or skipped tests.
 
-## 4. Architectural Invariant Audit (ADR Compliance)
+## 4. Architectural Invariant Audit (Living Architecture & Accepted ADRs)
 - [ ] Governing ADR invariants and boundaries are strictly maintained.
 - [ ] Domain logic remains isolated from transport/persistence.
 - [ ] Zero unauthorized dependencies or bypassed adapters.
@@ -190,7 +194,7 @@ verified: { by: "human:sirius", at: "YYYY-MM-DDTHH:MM:SSZ" }
 
 ## 8. Findings & Return Path (if UNVERIFIED)
 - **Failure Category**: `[Execution Defect | Phantom Code | Architectural Breach | Test Intrusion / Visibility Leak | Compiler Warning | Specification Gap | Architectural Defect]`
-- **Return Destination**: `[Builder | Spec Author | Architect / Lead]`
+- **Return Destination**: `[Builder | Spec Author (HIL #1 Re-Entry) | Architect / Lead]`
 - **Action Items**:
   1. [Specific issue that must be addressed before re-qualification]
 

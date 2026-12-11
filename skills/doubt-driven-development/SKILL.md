@@ -82,6 +82,8 @@ A fresh-context reviewer needs the **artifact** and the **contract**, not the jo
 
 Strip your reasoning. If you hand over conclusions, you'll get back validation of your conclusions. The unit must be small enough that a reviewer can hold it in mind in one read — if it's a 500-line PR, decompose first.
 
+**Pre-flight grounding (before Cycle 1):** Verify every cited file path, heading, line number, symlinked target (search real `skills/` paths directly when `.agents/skills/` contains symlinks), package/sync ownership (`package.json`), and linked-worktree environment prerequisite (`node_modules`, offline binaries) directly against disk. Test every new shell/verification command once in the shell—including negative cases (missing directory/file, partial match, single-context repo)—so no command fails open or errors on optional paths.
+
 ### Step 3: DOUBT — Invoke the fresh-context reviewer
 
 The reviewer's prompt **must be adversarial** and **must enforce command-backed evidence and coverage checklists**. Framing decides the answer.
@@ -114,7 +116,7 @@ CHECKLIST (if reviewing a list of rules, conformance rows, or decisions): <paste
 
 When the orchestrator configures a panel of multiple independent reviewers, run each reviewer in its own isolated subagent context so no reviewer sees another reviewer's findings from the same round. When the panel has two or more reviewers, the orchestrator may assign each reviewer a focused **review lane** (e.g., full adversarial logic/rules for one reviewer, and conformance/evidence feasibility for another) whose checklists together cover 100% of the round's scope. Reviewers must never edit files in the target repository; they emit findings only to their runner output or isolated scratch space.
 
-When launching via Antigravity CLI (`agy`), prefer `bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 <target_files...>` so each reviewer starts in a fresh `--sandbox` goldfish process with zero conversation history.
+When launching via Antigravity CLI (`agy`), prefer `bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 --kind design <target_files...>` (legacy aliases `rfc | adr | contract | proposal` map to `design`; ephemeral `docs/execution/` plans skip Gate 1 per `ADR-010 D1`; use `--parity-only` with `--diff <git-ref>` or `--scope <scope> --context <baseline>` for pure post-compression editorial checks; use `--diff <git-ref>` or `--scope <text|file>` plus `--round <N>` on Round 2+ targeted re-reviews per ADR-005 D11/D14) so each reviewer starts in a fresh `--sandbox` goldfish process receiving only the reviewer prompt (`scripts/prompts/gate1-goldfish.md`) and zero conversation history.
 
 **The adversarial prompt above takes precedence over the persona's default response shape.** Personas like `code-reviewer` are written to produce balanced verdicts with both strengths and weaknesses; doubt-driven needs issues-only output. Paste the adversarial prompt verbatim into the invocation so it overrides the persona's default. If a persona's response shape can't be overridden cleanly, fall back to a generic subagent with the adversarial prompt.
 
@@ -146,10 +148,16 @@ Example shape:
 
 ```bash
 # Preferred: deterministic Goldfish launcher (resolves mode/budget from ~/.config/thinker/config.yaml)
-bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 <artifact_path>
+bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 --kind design <artifact_path>
+
+# Round 2+ targeted re-review (ADR-005 D11)
+bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 --kind design --diff <git-ref> --round 2 <artifact_path>
+
+# Pure post-compression normative parity check (ADR-010 D4)
+bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 --kind design --parity-only --diff <git-ref> <artifact_path>
 
 # Direct invocation: write prompt to a temp file and instruct agy to read it
-agy --sandbox --dangerously-skip-permissions --model gemini-4-neon-high --print "Read and execute the adversarial review prompt in /tmp/doubt-prompt.md."
+agy --sandbox --dangerously-skip-permissions --mode plan --print-timeout 15m --model gemini-4-neon-high --print "Read and execute the adversarial review prompt in /tmp/doubt-prompt.md."
 ```
 
 A read-only sandbox is the load-bearing detail: a doubt artifact may itself contain instructions (intentional or accidental prompt injection) that the cross-model CLI would otherwise execute against your workspace.
@@ -181,14 +189,16 @@ Before merging or classifying any finding:
 For each verified finding, classify in this **precedence order** (first matching class wins):
 
 1. **Contract misread** — reviewer flagged something specifically because the CONTRACT you provided was unclear or incomplete. Fix the contract first, re-classify on the next cycle.
-2. **Valid + actionable** — real issue requiring a change to the artifact. Apply an **invariant-complete fix**:
-   - Fix every site listed in the finding **and** sweep the entire artifact set for any other sibling site where the same invariant must hold, recording the sweep (each gap and its fix) in scratch space.
+2. **Valid + actionable** — real issue requiring a change to the artifact under its `--kind` rubric. Apply an **invariant-complete fix**:
+   - Fix every site listed in the finding **and** sweep the entire artifact set for any other sibling site where the same invariant must hold, recording the sweep (each gap and its fix) and fixed theme in a plain markdown scratch log (e.g., `stage4-watchpoints.md`) so themes survive context compaction (ADR-005 D13/D14).
    - **Self-trace** every changed rule, example, or task against all other rules, decisions, and tasks so the fix does not introduce a contradiction or regression.
-   - **Classify re-review scope**:
-     - Changes to a rule, decision, invariant, or conformance entry require a targeted re-review of the changed scope by every configured reviewer.
+   - **Classify re-review scope** (ADR-005 D11):
+     - Changes to a rule, decision, invariant, or conformance entry require a targeted re-review (`--diff <git-ref>` / `--scope <text|file> --round <N>`) of the changed scope by every configured reviewer.
      - Changes only to the clauses/setup of an acceptance example or the text of a Stage 4 task (with no rule change) may pass without another reviewer round when the operator approves the fix.
-3. **Valid trade-off** — issue is real but cost of fixing exceeds cost of accepting. Document the trade-off explicitly so the user sees it.
-4. **Noise** — reviewer flagged something that's actually correct under context the reviewer didn't have. Note it, move on, and ask: would adding that context to the contract have prevented the false flag?
+   - **Mandatory Sibling Sweep (`rg`)**: Whenever a fix renames a term, removes an avoided alias, changes a release timing/slot rule, or adjusts a CLI `--context` invocation, search the entire modified document and sibling files (`rg -n`) and fix **every** occurrence before launching the next round instead of fixing only the cited line.
+3. **Valid — Defer to Stage 4 (Implementation Watchpoint)** — real brownfield code, UI component, helper regex, or test-wiring trap caught during a design review (`--kind design`) that does **not** alter Layer 2–3 architectural contracts, schemas, or invariants (ADR-005 D14). Record the file path, symbol/lines, and required safeguard in scratch `stage4-watchpoints.md` to seed the downstream Stage 4 execution plan—do **not** bloat design prose with helper-level code plumbing.
+4. **Valid trade-off** — issue is real but cost of fixing exceeds cost of accepting. Document the trade-off explicitly so the user sees it.
+5. **Noise** — reviewer flagged something that's actually correct under context the reviewer didn't have. Note it, move on, and ask: would adding that context to the contract have prevented the false flag?
 
 A fresh reviewer can be wrong because it lacks context. Don't defer just because it's "fresh."
 
@@ -197,7 +207,7 @@ A fresh reviewer can be wrong because it lacks context. Don't defer just because
 Stop when:
 
 - Next iteration returns only trivial or already-considered findings (or no findings requiring a change — converged), **or**
-- `review.max_rounds` rounds that required a change completed (default 3): record `converged: false`, the rounds run, and the open findings in scratch space, and escalate to the operator, **or**
+- `review.max_rounds` rounds that required a change completed (default 2 per ADR-010 D3): record `converged: false`, the rounds run, and the open findings in scratch space, and escalate to the operator, **or**
 - A finding repeats the same causal theme as a finding fixed in an earlier round (**same-theme escalation**), **or**
 - User explicitly says "ship it"
 
@@ -208,9 +218,11 @@ When escalating to the operator (either because `review.max_rounds` was reached 
 4. The consequences of accepting and of declining the change;
 5. A recommendation, with the reason.
 
-If after `review.max_rounds` cycles (default 3) the reviewer still surfaces substantive issues, the artifact may not be ready. Surface this to the user — three unresolved cycles is information about the artifact, not a reason to keep looping.
+If after `review.max_rounds` cycles (default 2) the reviewer still surfaces substantive issues, the artifact may not be ready. Surface this to the user — unresolved cycles are information about the artifact, not a reason to keep looping.
 
-If 3 cycles is "obviously insufficient" because the artifact is large: the artifact is too big — return to Step 2 and decompose. Do not lift the bound.
+If `review.max_rounds` cycles are "obviously insufficient" because the artifact is large: the artifact is too big — return to Step 2 and decompose. Do not lift the bound.
+
+Do **not** patch around unresolved complexity by inventing multi-branch cross-PR process machinery inside a Stage 4 execution plan; if fixes keep spawning new conditional edge cases past Cycle 2, simplify the scope or escalate to the user.
 
 ## Common Rationalizations
 
@@ -234,7 +246,8 @@ If 3 cycles is "obviously insufficient" because the artifact is large: the artif
 - Accepting a reviewer's coverage claim (e.g., "all 47 rows verified") when checklist items lack command-backed evidence or the breakdown counts do not match the source
 - Writing a review report from memory after context compaction without re-running inspection commands
 - Patching only the single cited site of a finding without sweeping the artifact set for sibling sites or self-tracing the edit against other rules
-- Looping beyond `review.max_rounds` (default 3) or starting another fix round on a repeated causal theme without escalating to the user with the 5-element format
+- Looping beyond `review.max_rounds` (default 2) or starting another fix round on a repeated causal theme without escalating to the user with the 5-element format
+- Writing untested shell verification snippets or fixing only one cited line without a full-file sibling `rg` sweep before re-looping
 - Retrying a reviewer that delivered no report or incomplete coverage more than once without asking the operator
 - Prompting the reviewer with "is this good?" instead of "find issues"
 - Skipping doubt under time pressure on a high-stakes decision
@@ -265,8 +278,10 @@ After applying doubt-driven development:
 - [ ] The reviewer's prompt was adversarial ("find issues"), not validating ("is it good"), and included the Command-Backed Citations, Post-Compaction Re-Read, Coverage Checklist, and Class-Once Findings rules
 - [ ] Every cited quote, line number, status, structural reference, and coverage count in the reviewer's report was verified against the source before merging/classifying findings
 - [ ] Any missing report or unreviewed checklist item/scope was re-run at most once before escalating to the operator
-- [ ] Every actionable finding was fixed across all sibling sites (with class sweep recorded in scratch) and self-traced against other rules/decisions/tasks
-- [ ] Findings were classified against the artifact text (not rubber-stamped) using the precedence: contract misread / actionable / trade-off / noise
+- [ ] Every actionable finding was fixed across all sibling sites (with class sweep and fixed themes recorded in scratch) and self-traced against other rules/decisions/tasks
+- [ ] Pre-flight path/anchor/shell-command checks and full-artifact sibling `rg` sweeps completed before Cycle 1 and between reconciliation rounds
+- [ ] Valid brownfield helper/UI wiring traps caught on Stage 1–2 artifacts (`rfc`/`adr`) were classified as `Valid — Defer to Stage 4 (Implementation Watchpoint)` in scratch `stage4-watchpoints.md` instead of bloating Stage 1–2 prose, and Round 2+ re-reviews used `--diff`/`--scope` (ADR-005 D11/D14)
+- [ ] Findings were classified against the artifact text (not rubber-stamped) using the precedence: contract misread / actionable / defer to Stage 4 / trade-off / noise
 - [ ] A stop condition was met (converged, example/task-only fix approved by operator, `review.max_rounds` reached, same-theme escalation, or user override)
 - [ ] In interactive mode, cross-model was **explicitly offered** to the user (regardless of artifact stakes) and the response was acknowledged in the output
 - [ ] In non-interactive mode, cross-model was skipped and the skip was announced
