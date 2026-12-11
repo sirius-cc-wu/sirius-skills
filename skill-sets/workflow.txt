@@ -8,3 +8,6 @@ audit-pr-scope
 tech-lead
 cargo-worktree-hygiene
 test-design
+bro
+teach
+ketchup

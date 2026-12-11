@@ -1,0 +1,48 @@
+{
+  "skill_name": "ketchup",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Catch me up on everything that changed since my last message and list the human decision action items waiting on me",
+        "top_k": 3
+      },
+      {
+        "prompt": "Run ketchup on this open PR that got new commits mid-review so I know which normative sections changed versus wording only",
+        "top_k": 3
+      },
+      {
+        "prompt": "Give me a visuals-first read-only catch-up digest and self-contained decision inbox in plain spoken language",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Create a GitHub pull request with a properly formatted title for these committed branch changes",
+        "owner": "create-pr"
+      },
+      {
+        "prompt": "Review PR #214 across five axes and let me choose which inline findings to publish as GitHub comments",
+        "owner": "review-pr"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": "mid-review-pr-catchup",
+      "prompt": "I reviewed this open PR yesterday up to commit abc1234, and three new commits landed since then. Catch me up.",
+      "expected_output": "A read-only catch-up opening with what waits on the user, a visuals-first summary under 100 words, explicit mid-review delta classification (Normative changed, Examples/wording only, Untouched) with a commit-delta link, and self-contained human-only action items.",
+      "expectations": [
+        "Opens with one short sentence stating what waits on the operator",
+        "Uses visuals first (screenshots/videos or tiny Mermaid diagram with at most 6 boxes and 8 words per box) without Markdown tables as visuals",
+        "Classifies mid-review PR changes into Normative changed (re-read), Examples/wording only (safe to skip), and Untouched with a commit-delta link",
+        "Lists only human-only decisions in self-contained ~30-word Action Items with call, pick, user impact, evidence, risk, and link"
+      ],
+      "prohibitions": [
+        "Do not edit files, run build/test jobs, or post GitHub comments",
+        "Do not include tasks the agent can still execute itself under Action Items",
+        "Do not repeat diagram facts verbatim in prose"
+      ],
+      "trust_level": "provisional"
+    }
+  ]
+}

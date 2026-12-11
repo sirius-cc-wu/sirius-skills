@@ -1,0 +1,47 @@
+{
+  "skill_name": "bro",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Restate your previous technical response in plain spoken everyday words with zero jargon or filler without losing any constraints",
+        "top_k": 3
+      },
+      {
+        "prompt": "Translate this quoted dense specification paragraph into plain spoken words and keep every number and rule exact",
+        "top_k": 3
+      },
+      {
+        "prompt": "Use bro to strip the jargon from that last explanation and say it in plain words without running commands",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Explore the codebase to explain subsystem architecture, runtime call flow, and component boundaries for onboarding",
+        "owner": "how"
+      },
+      {
+        "prompt": "Investigate git history, pull requests, and postmortems across 5 epistemics confidence tiers to discover why this timeout exists",
+        "owner": "why"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": "restate-dense-rule-block",
+      "prompt": "Restate this rule in plain English without losing any constraints: 'Idempotency keys expire after 86,400 seconds unless a pending settlement lock is active, in which case eviction must be deferred until terminal state transition or 7,200 seconds post-lock, whichever occurs first, and retries with mismatched payload digests must fail with 409 Conflict.'",
+      "expected_output": "Short spoken declarative sentences in plain language that preserve the 86,400-second expiry, the active settlement lock exception, the terminal-state or 7,200-second post-lock bound, and the 409 Conflict error on mismatched payload digests.",
+      "expectations": [
+        "Uses short spoken declarative sentences with no jargon or filler",
+        "Preserves every numeric bound (86,400 seconds and 7,200 seconds) and the 409 Conflict mismatch rule",
+        "Performs no file edits or shell commands"
+      ],
+      "prohibitions": [
+        "Do not drop the active settlement lock exception or the whichever-comes-first rule",
+        "Do not invent extra retry or backoff guarantees not present in the quoted rule",
+        "Do not run shell commands or modify repository files"
+      ],
+      "trust_level": "provisional"
+    }
+  ]
+}

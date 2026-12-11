@@ -1,0 +1,48 @@
+{
+  "skill_name": "teach",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Teach me how the retry backoff state machine works with a progressive mental model starting from the smallest complete answer",
+        "top_k": 3
+      },
+      {
+        "prompt": "Build a --browser interactive HTML lab with SVG build-up diagrams and a state simulator to teach me this scheduler",
+        "top_k": 3
+      },
+      {
+        "prompt": "Teach me how these 4 moving parts assemble using progressive mental-model layers and build-up diagrams",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Walk me through PR #482 one logical section at a time and wait at each checkpoint before continuing",
+        "owner": "walkthrough-me"
+      },
+      {
+        "prompt": "Investigate git history, PR discussions, and postmortems to discover why this rate limit constant was added",
+        "owner": "why"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": "progressive-browser-lab",
+      "prompt": "Teach me how a token-bucket rate limiter handles burst tokens and refill caps using --browser mode.",
+      "expected_output": "A self-contained zero-CDN HTML file in conversation scratch space with keyboard/tab stepping, progressive inline SVG diagrams, an interactive simulator, JS syntax verification, and a clickable file link.",
+      "expectations": [
+        "Writes one self-contained zero-CDN HTML file in conversation scratch space rather than inside the target repository",
+        "Includes left/right arrow keyboard and tab navigation with progressive inline SVG build-up steps",
+        "Provides an interactive simulator or inspector to test burst bounds and refill edge cases",
+        "Validates inline JS syntax with node --check before opening and links the scratch file path"
+      ],
+      "prohibitions": [
+        "Do not write files inside the target repository",
+        "Do not load external scripts, stylesheets, or CDN assets",
+        "Do not include quizzes, pacing theater, or em dashes"
+      ],
+      "trust_level": "provisional"
+    }
+  ]
+}
