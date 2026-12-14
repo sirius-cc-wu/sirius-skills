@@ -24,7 +24,7 @@ This skill operates in two complementary modes:
 
 ### Mode B: Conformance Audit Against Vision
 - **Stage 1 Intake**: A new feature request or capability idea arrives. Evaluate whether it falls within project scope or violates explicit non-goals before investing effort in detailed specification.
-- **Gate 1 Design Review**: Audit draft specifications (`docs/requirements/<module-id>.md`) or architecture decisions (`docs/decisions/adr-*.md`) to verify that the proposed realization does not breach `VISION.md` principles or introduce mission creep.
+- **Gate 1 Design Review**: Audit draft proposals (`docs/proposals/*.md`), requirements (`docs/requirements/<module-id>.md`), or living architecture (`docs/architecture/<subsystem>.md`) — and audit post-implementation ADRs (`docs/decisions/adr-*.md`) during review — to verify that the realization does not breach `VISION.md` principles or introduce mission creep.
 - **Pull Request / Contribution Review**: Maintainers ask: *"Does this change conform to VISION.md, or should it be resisted?"*
 
 ### When NOT to Use
@@ -49,7 +49,7 @@ This skill operates in two complementary modes:
 - The candidate artifact under review:
   - Feature proposal or issue intake;
   - Stage 1 Requirements specification (`docs/requirements/<module-id>.md`);
-  - Stage 3 Architecture Decision Record (`docs/decisions/adr-*.md`); or
+  - Post-implementation Architecture Decision Record (`docs/decisions/adr-*.md`); or
   - Git diff / Pull Request.
 
 ---

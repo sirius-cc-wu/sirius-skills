@@ -39,6 +39,8 @@ Use prose, not pseudocode. Reference specific files and functions so the reader 
 
 When the flow involves multiple components talking to each other, or data transforming through stages, include a diagram. Use mermaid (```mermaid) for structured flows (sequence diagrams, flowcharts, component graphs) or ASCII art for simpler relationships where mermaid would be overkill. Use your judgment. A diagram should clarify, not decorate. If prose covers the flow, skip the diagram.
 
+Mermaid hygiene (GitHub compatibility): in `flowchart` / `graph` blocks, double-quote node labels containing parentheses or brackets (`id["Label (Info)"]`); in `sequenceDiagram` blocks, never use semicolons (`;`) inside `Note` or message lines (Mermaid treats `;` as a statement delimiter) and omit double quotes (`"..."`) and arrow tokens (`->`, `-->`) from `participant X as ...` aliases and message labels.
+
 ### Where Things Live
 A brief file/directory map. Just the ones someone would need to start working here.
 

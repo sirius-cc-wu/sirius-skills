@@ -60,11 +60,11 @@ Walk each losing candidate once more for 1–2 concrete ideas worth porting into
 ## Phase F: Verify & Hand Off
 
 - Verify the synthesized design against the rubric and repo invariants (zero-warning builds, Pure Production API, CI compatibility).
-- For **Playbook 1 / Playbook 2**: Record the chosen architecture in `docs/decisions/` (ADR) and `docs/execution/`, then run **Gate 1 (`bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 <target_files...>`)** before dispatching a Builder.
+- For **Playbook 1 / Playbook 2**: Record the chosen architecture in `docs/architecture/` (and `docs/proposals/` when an RFC is needed), run **Gate 1 (`bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 --kind design <target_files...>`)**, and then author the per-slice `docs/execution/<slice>.md` brief (local pre-flight only, zero Gate 1) before dispatching a Builder; author the concise `accepted` ADR in `docs/decisions/` after implementation passes Gate 2.
 
 ## Outputs
 
 Present a concise synthesis summary containing:
 - The rubric scores and chosen base (plus the Cross-Judge verdict).
 - Each graft ported from losing candidates (and what was rejected and why).
-- Recommended next Playbook step (e.g., PB-1 ADR + Gate 1).
+- Recommended next Playbook step (e.g., PB-1 Architecture + Gate 1, then ephemeral Execution Plan + Builder, followed by a post-Gate 2 ADR).

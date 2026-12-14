@@ -9,7 +9,7 @@ description: Author and maintain concise Architecture Decision Records (ADRs) ca
 
 An **Architecture Decision Record (ADR)** is an authoritative, binding contract that captures a significant technical decision, the context that necessitated it, its consequences, and the system invariants it establishes.
 
-In `thinker`, ADRs are **decision-making instruments authored upfront** by the `spec-validate` loop's `design` profile *before* the `execution` loop's `build` profile begins. They serve as the architectural specification and implementation boundary.
+In `thinker`, ADRs are **concise, immutable decision logs** (`3–6 KB`, 1–2 pages) answering *why X beat Y* and recording accepted trade-offs and system invariants. They are authored **strictly after implementation (Stage 5 / Gate 2) or completed spikes** once proven in code — never as upfront `proposed` ADRs (pre-implementation proposals belong in `docs/proposals/`). Lifecycle is strictly `accepted | superseded | deprecated` (no `proposed` status), linking outward to `docs/architecture/` rather than duplicating it.
 
 ---
 
@@ -24,15 +24,16 @@ An ADR is an immutable legal statute, not a visual blueprint:
 * **ADRs are pure declarative text**: State the context, decisions (`D1..Dn`), consequences, and binding invariants (`I1..In`).
 * **Zero Mermaid or wiring diagrams**: Visual component topologies, box-and-wire flowcharts, and composition matrices belong exclusively in the living architecture document (`docs/architecture/<subsystem>.md`), never in the ADR.
 
-### One-Way Dependency Invariant (ADR ──► Architecture)
-The relationship between ADRs and Architecture documents is strictly one-way:
+### Statute vs. Self-Contained Blueprint (ADR ⇄ Living Architecture)
+The relationship between ADRs and Architecture documents keeps both self-contained without losing rationale traceability:
 * The ADR references the living architecture blueprint that realizes the decision (`Blueprint: docs/architecture/<subsystem>.md`).
-* **The Architecture document must NEVER back-reference ADR numbers or decision IDs.** Architecture documents are living, mutable system models; forcing them to reference historical ADR numbers couples the current system state to an append-only decision ledger and causes architectural rot when ADRs are superseded.
+* Living architecture documents (`docs/architecture/<subsystem>.md`) consult existing `accepted` ADRs as fixed constraints, state every active rule natively (`A1..An`) so the blueprint stands on its own, and may cite `accepted` ADRs for rationale (never substituting `"see ADR-XXX"` for stating a rule, and updating links whenever an ADR is superseded).
 
 ### Where Do Alternatives and Debates Belong?
-* **Technical Design Specifications (`*-technical-design.md`)**: Explore competing options, trade-off matrices, and deep implementation mechanics.
-* **Doubt Cycle Records (`doubt-driven-development`)**: Subject assumptions, security boundaries, and failure modes to adversarial challenge.
-* **The ADR (`adr-*.md`)**: Records strictly the **final consensus and accepted policy**. Once a decision is made, downstream engineers and maintainers need an unambiguous statement of the law, not a chronicle of the legislative debate.
+* **Proposals (`docs/proposals/<slug>.md`)**: Explore competing options, problem framing, alternatives, and trade-offs before committing to a direction.
+* **Living Architecture (`docs/architecture/<subsystem>.md`)**: Define living topologies, composition roots, external boundaries, internal port seams, and native rules (`A1..An`).
+* **Doubt Cycle Records (`doubt-driven-development`)**: Subject assumptions, security boundaries, and failure modes to adversarial Gate 1 challenge.
+* **The ADR (`docs/decisions/adr-*.md`)**: Records strictly the **final consensus and accepted policy**. Once a decision is made, downstream engineers and maintainers need an unambiguous statement of the law, not a chronicle of the legislative debate.
 
 ---
 
@@ -55,7 +56,7 @@ Author an ADR whenever a technical choice meets any of these criteria:
 ## Workflow
 
 ```text
-Discovery ──► Architecture & ADR ──► Detailed Design ──► Work Preparation ──► Qualification
+Discovery ──► Architecture & Specs ──► Implementation ──► Qualification (Gate 2) ──► ADR (Stage 5)
 ```
 
 1. **Identify the decision boundary:** Confirm that the technical choice introduces a durable system constraint, interface boundary, persistence model, or irreversible trade-off.
@@ -64,9 +65,9 @@ Discovery ──► Architecture & ADR ──► Detailed Design ──► Work 
    Store the record in the target project's canonical decision directory (e.g. `docs/decisions/`). Follow
    [Markdown Artifact Frontmatter](../design-repository-artifact-layout/references/markdown-artifact-frontmatter.md).
 3. **Verify sequence and numbering:** Check existing ADR numbers to avoid collisions (`adr-XXX-short-slug.md`).
-4. **Draft the authoritative record:** Author the decision upfront using the standard template. Record strictly the final accepted decision, direct context, and binding consequences. Omit debate transcripts, chronological journals, and rejected alternatives matrices.
-5. **Establish traceability:** Link the ADR bidirectionally to affected requirements, use cases, or detailed designs.
-6. **Submit for approval:** Confirm acceptance with the governing architecture authority before downstream implementation begins.
+4. **Draft the authoritative record:** Wait until implementation (Gate 2) or spikes prove the decision in code, then author a concise ADR (`3–6 KB`, 1–2 pages) strictly recording the final accepted decision, *why X beat Y*, direct context, and binding invariants. Omit debate transcripts, chronological journals, and detailed design blueprints (link to `docs/architecture/` instead); pre-implementation proposals belong in `docs/proposals/`, never in `docs/decisions/`.
+5. **Establish traceability:** Link the ADR to affected requirements, proposals, or living architecture documents.
+6. **Submit for approval:** Set `status: "accepted"` directly (`accepted | superseded | deprecated` — no `proposed` status), clear autonomous Gate 1 (`bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 --kind design ...`), and open a PR for human sign-off once proven by implementation/Gate 2.
 
 ---
 
@@ -89,7 +90,7 @@ type: "Architecture Decision"
 title: "ADR-XXX: Direct Title of the Decision"
 description: "Concise summary of the accepted architectural choice and its core rationale."
 id: "ADR-XXX"
-status: "accepted" # proposed | accepted | superseded | deprecated
+status: "accepted" # accepted | superseded | deprecated
 date: "YYYY-MM-DD"
 tags: [architecture, decision, subsystem-name]
 generated: { by: "human:sirius", at: "YYYY-MM-DDTHH:MM:SSZ" }
@@ -99,10 +100,6 @@ superseded_by: "" # optional, set when superseded
 ---
 
 # ADR-XXX: Direct Title of the Decision
-
-Status: accepted
-
-Date: YYYY-MM-DD
 
 ## Context
 
@@ -137,11 +134,12 @@ Detail the concrete results of this decision:
 | Anti-Pattern | Why It Dilutes the Contract | Correct Discipline |
 | :--- | :--- | :--- |
 | **Visual Diagrams & Topologies** | Embedding Mermaid flowcharts, box-and-wire topologies, or composition roots in the ADR. | Keep the ADR purely declarative text. Put structural blueprints and diagrams in `docs/architecture/<subsystem>.md`. |
-| **Bidirectional Coupling** | Expecting the living architecture document to cite ADR numbers. | The ADR links outward to the architecture blueprint (ADR $\to$ Architecture). The living architecture document must never back-reference ADR numbers. |
+| **Lazy ADR Delegation / Superseded Links** | Citing `"follow ADR-XXX"` instead of stating the rule natively in `docs/architecture/`, or leaving links pointing to `superseded`/`deprecated` ADRs. | State active rules natively (`A1..An`) in `docs/architecture/`, link only to `accepted` ADRs for rationale, and update links when superseding. |
 | **Alternatives Matrices** | Including full pros/cons tables of rejected tools (e.g., MongoDB vs PostgreSQL). | Keep the ADR focused purely on the selected architecture. Move comparisons to the Technical Design. |
 | **Chronological Journaling** | "On Monday we thought X, then the team lead suggested Y, so on Tuesday we agreed on Z." | Delete the journal. State only the current authoritative decision. Provenance belongs in git commit logs. |
 | **Zombie Comparisons** | Contrasting every single sentence against legacy behavior. | Describe the target state directly as positive invariant behavior. |
-| **Post-hoc Paperwork** | Writing the ADR after the feature is implemented just to tick a "Ship" checkbox. | Author the ADR upfront as the architectural guide for implementation. |
+| **Pre-Implementation / Proposed ADR** | Drafting an ADR (or setting `status: "proposed"`) before code or spikes prove the decision, turning an immutable record into a churn-heavy spec. | Put pre-implementation proposals in `docs/proposals/` and living design in `docs/architecture/`; author a concise `3–6 KB` `accepted` ADR after implementation/spikes pass Gate 2. |
+| **Redundant Body Status/Date** | Repeating YAML frontmatter `status:` or `date:` in a `## Status` heading or `Status:`/`Date:` body lines. | Keep YAML frontmatter as the single source of truth; omit body `Status:`/`Date:` sections cleanly. |
 | **Vague Ambiguity** | Using non-committal words like "we should consider", "might explore". | Use binding declarative voice: "The service initiates...", "The controller rejects...". |
 
 ---
@@ -151,9 +149,9 @@ Detail the concrete results of this decision:
 Before committing any ADR, verify against this checklist:
 - [ ] **Solely Final Decision**: Does the ADR omit debate history, pros/cons tables, and rejected options?
 - [ ] **Pure Text Policy**: Does the ADR omit Mermaid diagrams, visual topologies, and composition tables?
-- [ ] **One-Way Reference**: Does the ADR point to the architecture blueprint without requiring the architecture document to back-reference ADR IDs?
-- [ ] **Upfront Timing**: Is the ADR being authored *before* implementation code is written?
-- [ ] **OKF v0.2 Frontmatter**: Does the ADR include required frontmatter (`type`, `title`, `description`, `status`, `generated`, `verified`)?
+- [ ] **Blueprint Traceability**: Does the ADR link to the living architecture blueprint without forcing the blueprint to duplicate debate history or delegate active rules to `"see ADR-XXX"`?
+- [ ] **Post-Implementation Timing & Lifecycle**: Is the ADR `3–6 KB` (1–2 pages), authored after implementation/Gate 2 or completed spikes, using `accepted | superseded | deprecated` directly (no `proposed` status)?
+- [ ] **OKF v0.2 Frontmatter & Single-Source Status**: Does the ADR include required frontmatter (`type`, `title`, `description`, `status`, `generated`, `verified`) without redundant `## Status`, `Status:`, or `Date:` body lines?
 - [ ] **Active Voice**: Are decisions expressed as direct, positive system behaviors?
 - [ ] **Numbering**: Is the sequential ID correct and non-colliding?
 - [ ] **Traceability**: Are links to Architecture Blueprint, Use Cases, Requirements, and Technical Design included?

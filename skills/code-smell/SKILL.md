@@ -57,7 +57,7 @@ Read the [Code Smell Catalog](references/code-smell-catalog.md) for concrete sym
 5. **Audit for Dispensables & Redundancy.**
    - *Dead / Zombie Code*: Unreferenced functions, commented-out logic, unused variables.
    - *Speculative Generality*: Unused abstraction layers, unnecessary generics, or unneeded hooks.
-   - *Comments as Deodorant*: Narrative comments explaining convoluted implementation mechanics instead of intent.
+   - *Comments as Deodorant*: Inline comments inside function bodies explaining mechanics or intent that belong in extracted helpers, clearer names, or signature/type doc comments.
    - *Loose Casting*: Unsafe `as` casts or non-null assertions bypassing compiler checks.
 
 6. **Formulate Canonical Fowler Refactorings.**
