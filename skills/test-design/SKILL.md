@@ -31,7 +31,7 @@ Raw test-to-production line ratio is **not** a quota or defect by itself—state
 
 ---
 
-## The 7 Core Test Design Rules (`T1`–`T7`)
+## The 8 Core Test Design Rules (`T1`–`T8`)
 
 ### `T1` — Rule of Three for Test Drivers & Fixtures
 Once **3 or more tests** repeat the same harness setup, duplex/socket wiring, frame encoding/decoding, or teardown sequence, extract a cohesive **Protocol Test Driver / Fixture** (e.g., `TestClient`, `TestConnectionFixture`) before adding test #4. Never copy-paste a 50+ line test merely to vary one input or assertion.
@@ -54,6 +54,9 @@ When a test file exceeds **~600–800 lines** or mixes fixture infrastructure wi
 ### `T7` — Behavioral Signal over Tautological & Constant-Literal Tests
 Never write runtime unit tests that merely assert a literal `const` equals itself (e.g., `assert_eq!(T_TIMEOUT, Duration::from_millis(2000))`) or verify only mock call plumbing without observable behavior. Prove constants through live behavioral tests that exercise the timeout or limit at runtime; if a contracted constant value must be pinned against accidental edits, use a 1-line compile-time assertion (e.g., `const _: () = assert!(...);`) instead of a multi-line runtime test.
 
+### `T8` — Enduring Domain Names over Delivery & Process Labels
+Name test files, modules, fixtures, and test functions after the enduring domain concept or observable behavior they verify (e.g., `arrays.rs`, `loaded_array_and_clamp_pages_are_wx_compliant`, `nanast_array_and_clamp_invoke_zero_allocations`), never after ephemeral delivery or process labels (`slice_*`, `phase_*`, `sprint_*`, `task_*`, `finding_*`, `pr_*`, `issue_*`, or bare `r1`/`scenario_12` without a domain subject). Keep specification rule IDs, issue numbers, and review finding references in concise comments (e.g., `// REQ-NANAST-IR R8`) or qualification reports rather than permanent file or symbol names.
+
 ---
 
 ## Test Smell Diagnostic Table
@@ -67,6 +70,7 @@ Never write runtime unit tests that merely assert a literal `const` equals itsel
 | Wall-clock `sleep` or `yield_now()` guarding async teardown/state | *Erratic Test* / *Fragile Timing* | Use virtual time (`pause()`) + explicit `Notify`/`oneshot` barriers (`T5`). |
 | Single `tests.rs` file >800 lines or single test body >50 lines | *Long Test* / *Test God File* | Split into `tests/{mod.rs, <concern>.rs}` and move ceremony into `mod.rs` (`T6`). |
 | `#[test]` asserting `const == literal` with zero runtime logic | *Tautological / Constant-Literal Test* | Verify through live behavioral tests, or pin with a 1-line compile-time `const` assert (`T7`). |
+| Test file, module, or function named after delivery milestone or review item (`slice_1a.rs`, `test_finding_2`, `test_pr_12`) | *Milestone / Process-Artifact Name* | Rename after the enduring domain concept or observable behavior; record spec/issue IDs in comments (`T8`). |
 | Tautological checks, mock-only assertions, or `#[cfg(test)]` in `src/` | *Vacuous Test* / *Test Logic in Production* | Assert observable domain outcomes; move hooks behind pure DI seams (`spec-qualification`). |
 
 ---
@@ -83,6 +87,7 @@ Execution coordinators may embed this block directly in Builder task briefs when
 - **Deterministic Async**: Use paused/virtual clocks and explicit `Notify`/`oneshot` barriers; never introduce wall-clock sleeps or `yield_now()` polling guesses.
 - **Modular Test Files & Pure Prod API**: Split test files past ~600–800 lines into `tests/{mod.rs, <concern>.rs}`; keep 100% of test utilities out of production `src/`.
 - **No Tautological Constant Tests**: Never write runtime unit tests asserting a literal `const` equals itself; verify constants through live behavioral tests (or a 1-line compile-time `const` assert if a contracted constant must be pinned).
+- **Enduring Domain Names (`T8`)**: Name test files, modules, and test functions after observable behavior or domain concepts — never after ephemeral delivery labels (`slice_*`, `phase_*`, `task_*`, `finding_*`, `pr_*`). Put spec/rule/issue references in comments.
 ```
 
 ---
@@ -97,6 +102,7 @@ Apply proportional judgment during `code-review-and-quality` and `spec-qualifica
   - Flaky wall-clock `sleep` dependencies where deterministic virtual time or barriers apply.
 - **Structural (`Required` on newly added test suites)**:
   - Adding **≥3 copy-pasted 50+ line tests** or **≥3 new single-purpose trait stubs** in the same PR without factoring a shared Test Driver / Configurable Fake.
-- **Non-Blocking (`Nit` / `Optional` — defer to cleanup or `T7`)**:
+  - Naming newly created test files, modules, or test functions after ephemeral delivery or process labels (`slice_*`, `phase_*`, `task_*`, `finding_*`, `pr_*`) instead of enduring domain behavior (`T8`).
+- **Non-Blocking (`Nit` / `Optional` — defer to cleanup or `T7`/`T8`)**:
   - Tautological runtime unit tests comparing literal constants (`const == literal`); suggest replacing with behavioral coverage or a 1-line compile-time `const` assert (`T7`).
-  - Pre-existing oversized test files or legacy duplication untouched by the PR's new tests; record as a follow-up cleanup candidate rather than blocking an otherwise verified deliverable.
+  - Pre-existing oversized or milestone-named test files or legacy duplication untouched by the PR's new tests; record as a follow-up cleanup candidate rather than blocking an otherwise verified deliverable.

@@ -45,7 +45,7 @@ Evaluate each class strictly top-down—never stop at prose when a higher level 
 
 Present the ranked mistake classes to the operator first, then execute approved classes according to Thinker's boundaries (Thinker never edits target-project application code or runs target build loops directly):
 
-- **Level 1 (Architecture / new boundary)**: Route through **PB-1** (upfront ADR in `<TARGET_REPO_PATH>/docs/decisions/` + Gate 1) or **PB-9** (behavior-preserving structural refactor), then dispatch a Builder in an isolated worktree of `<TARGET_REPO_PATH>`.
+- **Level 1 (Architecture / new boundary)**: Route through **PB-1** (living architecture in `<TARGET_REPO_PATH>/docs/architecture/` + Gate 1) or **PB-9** (behavior-preserving structural refactor), dispatch a Builder in an isolated worktree of `<TARGET_REPO_PATH>`, and author a concise `accepted` ADR in `docs/decisions/` after implementation passes Gate 2.
 - **Levels 2–3 (Types, lint/CI check, behavioral test, or runtime harness check)**:
   - For pure runtime harness drift (`docs/ui/surface-map/`, `scripts/verify-*`, `.agents/skills/verify-*`), route through **`maintain-verification-harness`**.
   - Otherwise package **one scoped PB-3 Builder task per mistake class** (one atomic commit per class) in an isolated worktree of `<TARGET_REPO_PATH>` with these mandatory Builder acceptance criteria:

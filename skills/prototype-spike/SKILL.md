@@ -49,11 +49,11 @@ When a novel interaction, visual hierarchy, or architectural workflow has no est
 
 ```mermaid
 flowchart TD
-    A["1. Scope Decision (What interaction/layout are we deciding?)"] --> B["2. Gather References & Prior Art"]
+    A["1. Scope Decision (What interaction/layout are we deciding?)"] --> B["2. Gather References and Prior Art"]
     B --> C["3. Build Throwaway in scratch/ (Vanilla HTML/CSS/JS)"]
     C --> D["4. Mount Variant Switcher (Option A vs Option B vs Option C)"]
-    D --> E["5. Observe & Screenshot on Matching Surface"]
-    E --> F["6. Human Review & Decision Handover to Feature Build"]
+    D --> E["5. Observe and Screenshot on Matching Surface"]
+    E --> F["6. Human Review and Decision Handover to Feature Build"]
 ```
 
 ### Step 1: Scope the Decision
