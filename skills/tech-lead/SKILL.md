@@ -16,7 +16,7 @@ description: "Lead Playbook Coordinator. Routes engineering goals through struct
 3. **Worktree Isolation**: All branch-creating work—including Stage 1–3 docs/proposal/spec PRs, Stage 5 ADR/verification PRs, implementation, defect reproduction, and fleet batches—operates in a dedicated git worktree allocated via `bun scripts/worktree.ts create <branch> [base]`. Never run `git checkout -b`, edit tracked files, or collide in the root workspace.
 4. **Mandatory Human Requirements Gate (PR-Backed)**:
    - Applies to Tier 1/Tier 2 specs and any document needing human sign-off (`docs/proposals/`, `docs/requirements/`, `docs/architecture/`, and post-implementation/post-spike/recovered `docs/decisions/` ADRs — never upfront design ADRs).
-   - Author in an isolated worktree (`bun scripts/worktree.ts create docs/<slug> [base]`), clear autonomous Gate 1 (`bun scripts/goldfish-runner.ts --stage gate1 --kind design [--checklist <file>] ...` per `ADR-005 D7`) and reconcile findings per `AGENTS.md` Gate 1 Timing *before* presenting a PR for sign-off; push and share the clickable PR URL for async review before advancing, then prune upon merge.
+   - Author in an isolated worktree (`bun scripts/worktree.ts create docs/<slug> [base]`), clear autonomous Gate 1 (`bun scripts/goldfish-runner.ts --stage gate1 --kind design [--checklist <file>] ...` per `ADR-005 D7`) and reconcile findings per `AGENTS.md` Gate 1 Timing *before* presenting a PR for sign-off; push and share the clickable PR URL for async review before advancing, then prune upon merge. On follow-up commits while a HIL PR is open, apply Cross-Cutting Practice #3 (**Mid-Review Delta Receipt & Review Bookmark**).
    - Inside **PB-1**, enforce strictly **2 pre-build HILs**: HIL #1 Requirements PR (Step 2) and HIL #2 Architecture PR (Step 5); exploratory `docs/proposals/` RFCs precede PB-1, `docs/execution/` stays zero-HIL and skips Gate 1 (`ADR-010 D1`), and ADRs are strictly post-implementation/post-spike.
    - Inside **PB-2**, bundle requirements + localized mapping/glossary into `<= 1` pre-build HIL PR, or use the `<= 3`-file Small-Change Fast-Track (`pb-2-feature-slice.md`, `ADR-010 D2`).
 5. **Audit, Don't Execute**: Verification of builder deliverables is performed under the non-executing inspector doctrine via `spec-qualification` and `code-review-and-quality`.
@@ -100,6 +100,19 @@ For **PB-1** and **PB-2**, before execution planning, apply this practice when a
 Label standard requirements **verified** only after checking the cited source directly, and label design decisions **project choice**. Mark inaccessible or unchecked standard claims **unverified**. Do not infer compliance, present unverified claims as requirements, or invent existing types.
 
 At an applicable Gate 1 that has not been bypassed under existing policy, check the mapping against its cited sources and the code baseline for unsupported claims and unnecessary duplication. Stage 4 execution plans link to the architecture mapping; they do not duplicate its behavioral rules. Exempt PB-3 and small scoped fixes from mapping overhead.
+
+### 3. Mid-Review Delta Receipt & Review Bookmark (Open HIL PRs)
+- **Atomic follow-up commits & Q&A separation:**
+  - Keep operator Q&A read-only by default.
+  - Batch approved tweaks into a clean follow-up commit rather than interleaving edits mid-read.
+  - Never amend or force-push while a HIL PR is open so GitHub keeps a clean per-commit diff.
+- **Mandatory Delta Receipt:** Immediately after pushing a follow-up commit to an open HIL PR, emit (in chat and on the PR) a compact 4-line classification starting with an unquoted commit-delta link (`.../pull/<N>/commits/<sha>` — never wrap commit SHAs in backticks):
+  - .../pull/<N>/commits/<sha> (plain clickable URL; never wrap the SHA in backticks)
+  - **Normative changed (re-read):** `<rule/section IDs or None>`
+  - **Examples / wording only (safe to skip):** `<rule/section IDs or None>`
+  - **Untouched:** `<rule/section IDs>`
+- **Review Bookmark:** During multi-rule or multi-turn HIL reviews, maintain a 1-line Review Bookmark so the operator can resume cleanly across turns or pair with `ketchup` after stepping away:
+  - `Reviewed <range> | In progress <section> | Unread <range> | Touched since review: <normative|examples only|none>`
 
 ---
 

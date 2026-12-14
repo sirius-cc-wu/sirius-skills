@@ -42,6 +42,6 @@
    - Run `doc-simplification` right after Gate 1 converges and strictly **before** opening the PR when bloated or repetitive (with a `--parity-only` D11 parity re-check if structural passes alter rules; never compress `docs/verification/conformance-<module-id>.md` locators or evidence tables).
 
 6. **PR-Backed Human Sign-Off & Follow-Up Handoff**
-   - Commit via explicit paths in the isolated worktree, push, open a GitHub PR, and present the PR link plus a summary of decided rules, open questions, and prioritized conformance gaps to the operator.
+   - Commit via explicit paths in the isolated worktree, push, open a GitHub PR, and present the PR link plus a summary of decided rules, open questions, and prioritized conformance gaps to the operator. For follow-up commits while this HIL PR is open, follow Cross-Cutting Practice #3 (**Mid-Review Delta Receipt & Review Bookmark**) in [SKILL.md](../SKILL.md).
    - Prune the worktree (`bun scripts/worktree.ts remove docs/recover-<slug> [-d]`) upon merge.
    - Route recorded conformance gaps by category and priority: `Defect` → **PB-3** (scoped fix) or **PB-5** (remediation), `Structural Debt` → **PB-9** (behavior-preserving refactoring), and `Architectural or Cross-Repo Migration` → **PB-1** (phased port/adapter or ecosystem migration).
