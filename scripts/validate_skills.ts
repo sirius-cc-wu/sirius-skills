@@ -235,14 +235,16 @@ if (!readFileSync(relationshipSvg, "utf-8").includes("<svg ")) {
 }
 
 const readmeContent = readFileSync(join(root, "README.md"), "utf-8");
-if (!readmeContent.includes("catalog/skill-relationships.svg")) {
-  fail("README missing relationship overview");
+if (!readmeContent.includes("catalog/skills.md")) {
+  fail("README missing catalog/skills.md link");
 }
-if (!/^## Catalog and workflow tracks$/m.test(readmeContent)) {
-  fail("README missing workflow tracks");
+if (!readmeContent.includes("catalog/sources.md")) {
+  fail("README missing catalog/sources.md link");
 }
-if (!/^## Consolidation history$/m.test(readmeContent)) {
-  fail("README missing consolidation history");
+for (const name of discovered) {
+  if (!readmeContent.includes(`skills/${name}/SKILL.md`)) {
+    fail(`README missing link to skills/${name}/SKILL.md`);
+  }
 }
 
 console.log(`Validated ${discovered.length} skills.`);
