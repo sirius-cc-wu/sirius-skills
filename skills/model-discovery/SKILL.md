@@ -18,7 +18,7 @@ Develop a useful model for a specific business problem, with language that exper
 
 ## Deliver only what advances the work
 
-Return the chosen model and why it fits, a few sentences that exercise its behavior, and the remaining uncertainties. A compact vocabulary can record term, contextual meaning, important rule, and evidence. Add a diagram only when it clarifies relationships that prose does not.
+Return the chosen model and why it fits, a few sentences that exercise its behavior, and the remaining uncertainties. When shared domain vocabulary spans documents or contexts, capture canonical 1–2 sentence definitions lazily in `docs/glossary.md` (or `docs/glossary/<context>.md`) following [glossary format](references/glossary-format.md) rather than creating empty glossaries upfront. Add a diagram only when it clarifies relationships that prose does not.
 
 For an existing implementation, identify the specific names or responsibilities that disagree with the model and the next bounded change. For exploration, keep alternatives provisional; do not silently expand into implementation or a complete requirements program. Update an existing artifact when one already owns the knowledge.
 

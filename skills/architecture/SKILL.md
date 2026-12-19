@@ -5,7 +5,7 @@ description: Analyze architectural factors and design or review logical layers, 
 
 # Make architecture decisions traceable to requirements
 
-Start with significant scenarios, quality requirements, constraints, and the current implementation. Architecture is shaped by reliability, performance, variability, skills, and cost as well as functional behavior. Work within the existing architecture unless the task calls for broader change.
+Start with significant scenarios, quality requirements, constraints, existing `accepted` ADRs in `docs/decisions/` (e.g., via `bun run okf:ls docs/decisions`), and the current implementation. Architecture is shaped by reliability, performance, variability, skills, and cost as well as functional behavior. Work within the existing architecture unless the task calls for broader change.
 
 ## Identify and resolve the factors
 
@@ -29,7 +29,11 @@ Read [architecture views and factors](references/views-and-factors.md) for docum
 
 ## Deliver and validate
 
-Provide a focused factor/decision record, a logical dependency view, and the important cross-boundary scenario. Add process, deployment, data, security, or other views only where they answer real questions.
+Provide a focused factor/decision record, a logical dependency view, and the important cross-boundary scenario. Add process, deployment, data, security, or other views only where they answer real questions. Keep living architecture blueprints (`docs/architecture/<subsystem>.md`) self-contained: state every active rule and boundary natively (`A1..An`), optionally linking to `accepted` ADRs for *why* (never substituting `"see ADR-XXX"` for stating a rule, and never citing `superseded`/`deprecated` ADRs as active constraints).
+
+- Include public interface or port declarations and compact, body-less type or protocol skeletons when the type system expresses key architectural invariants (ownership, state transitions, concurrency contracts). Exclude verbatim implementation bodies and private field dumps that duplicate source code; express control flow with tables or diagrams instead. Consult language-specific references under `references/` when available (e.g. [Rust notation](references/rust.md)).
+
+When embedding Mermaid diagrams for GitHub rendering, double-quote `flowchart` node labels containing special characters (`id["Label (Info)"]`), but in `sequenceDiagram` blocks never use semicolons (`;`) inside `Note` or message lines and omit double quotes (`"..."`) and arrow tokens (`->`, `-->`) from `participant X as ...` aliases and message labels.
 
 Trace each architectural mechanism back to its motivating requirement and its evidence. Check the implementation's actual dependency graph where available. Distinguish demonstrated properties from proposed designs: a diagram of redundancy does not prove recoverability, and a cache does not prove acceptable response time or freshness.
 

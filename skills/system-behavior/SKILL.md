@@ -14,7 +14,8 @@ Start with a selected use-case path, a defined system boundary, and the relevant
 3. Name input events as operations at the intent level, with meaningful parameters: `borrowItem(itemId)` rather than `scanBarcode()` unless scanning itself is the domain operation.
 4. Draw the system as one black-box participant in a system sequence diagram (SSD). Include supporting external systems when their interaction matters. Do not open the box into controllers, services, or databases.
 5. Show repetition, significant conditions, and results needed to understand the chosen path. Model important alternate paths separately or with readable fragments.
-6. Define ambiguous parameter types, formats, units, and returned values in the glossary.
+6. Define ambiguous parameter types, formats, units, and returned values lazily in `docs/glossary.md` (or `docs/glossary/<context>.md`) per `model-discovery` (`references/glossary-format.md`) when shared across documents or contexts.
+- When rendering the SSD as a Mermaid `sequenceDiagram`, never use semicolons (`;`) inside `Note` or message lines (Mermaid treats `;` as a statement delimiter), and omit double quotes (`"..."`) and arrow tokens (`->`, `-->`) from `participant X as ...` aliases and message labels.
 
 The SSD identifies a system interface. Its `System` lifeline does not require a software class named `System` or a single implementation object responsible for all operations.
 
