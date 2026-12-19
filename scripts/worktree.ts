@@ -84,17 +84,24 @@ export function parseWorktreePorcelain(output: string): WorktreeInfo[] {
   return worktrees;
 }
 
+export function getDefaultWorktreesDir(repoRoot: string): string {
+  const resolvedRoot = resolve(repoRoot);
+  const baseName = basename(resolvedRoot).replace(/\.git$/, "") || basename(resolvedRoot);
+  return join(dirname(resolvedRoot), `${baseName}.worktrees`);
+}
+
 export function detectWorktreePool(worktrees: WorktreeInfo[], repoRoot: string): string | null {
   const resolvedRoot = resolve(repoRoot);
+  const mainRoot = worktrees[0]?.path ? resolve(worktrees[0].path) : resolvedRoot;
   const dirCounts = new Map<string, number>();
 
   for (const wt of worktrees) {
     const wtPath = resolve(wt.path);
-    if (wtPath === resolvedRoot) {
+    if (wtPath === resolvedRoot || wtPath === mainRoot) {
       continue;
     }
     const parentDir = dirname(wtPath);
-    if (parentDir === resolvedRoot) {
+    if (parentDir === resolvedRoot || parentDir === mainRoot) {
       continue;
     }
     dirCounts.set(parentDir, (dirCounts.get(parentDir) ?? 0) + 1);
@@ -127,6 +134,7 @@ export function getWorktreesDir(repoRoot: string): string {
     if (!existsSync(resolved)) {
       mkdirSync(resolved, { recursive: true });
     }
+    ensureCargoPoolConfig(repoRoot, resolved);
     return resolved;
   }
 
@@ -141,6 +149,7 @@ export function getWorktreesDir(repoRoot: string): string {
         if (!existsSync(resolved)) {
           mkdirSync(resolved, { recursive: true });
         }
+        ensureCargoPoolConfig(repoRoot, resolved);
         return resolved;
       }
     } catch {
@@ -148,12 +157,16 @@ export function getWorktreesDir(repoRoot: string): string {
     }
   }
 
+  let mainRoot = resolve(repoRoot);
   try {
     const res = spawnSync("git", ["-C", repoRoot, "worktree", "list", "--porcelain"], {
       encoding: "utf-8",
     });
     if (res.status === 0 && res.stdout.trim()) {
       const worktrees = parseWorktreePorcelain(res.stdout);
+      if (worktrees[0]?.path) {
+        mainRoot = resolve(worktrees[0].path);
+      }
       const poolDir = detectWorktreePool(worktrees, repoRoot);
       if (poolDir) {
         if (!existsSync(poolDir)) {
@@ -167,7 +180,7 @@ export function getWorktreesDir(repoRoot: string): string {
     // Ignore error
   }
 
-  const worktreesDir = join(repoRoot, ".worktrees");
+  const worktreesDir = getDefaultWorktreesDir(mainRoot);
   if (!existsSync(worktreesDir)) {
     mkdirSync(worktreesDir, { recursive: true });
   }
@@ -482,6 +495,7 @@ Options:
     -h, --help                 Show this help message
 
 Environment & Configuration:
+  Default pool directory:      ../<repo>.worktrees (or existing .worktrees/ pool)
   WORKTREES_DIR, SIRIUS_WORKTREES_DIR, FOXPILOT_WORKTREES_DIR
                                Override default worktree pool directory
   git config sirius.worktreesDir (or foxpilot.worktreesDir, worktree.poolDir)

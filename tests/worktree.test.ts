@@ -6,6 +6,7 @@ import {
   branchExists,
   createWorktree,
   ensureCargoPoolConfig,
+  getDefaultWorktreesDir,
   getDiskInfo,
   getRepoRoot,
   getWorktreesDir,
@@ -13,7 +14,7 @@ import {
   main,
   removeWorktree,
   resolveWorktreesDir,
-} from "../scripts/worktree";
+} from "../scripts/worktree.ts";
 
 describe("worktree", () => {
   let tempRepo: string;
@@ -124,8 +125,14 @@ describe("worktree", () => {
         delete process.env.FOXPILOT_WORKTREES_DIR;
       }
     }
-    if (tempRepo && existsSync(tempRepo)) {
-      rmSync(tempRepo, { recursive: true, force: true });
+    if (tempRepo) {
+      const defaultPool = getDefaultWorktreesDir(tempRepo);
+      if (existsSync(defaultPool)) {
+        rmSync(defaultPool, { recursive: true, force: true });
+      }
+      if (existsSync(tempRepo)) {
+        rmSync(tempRepo, { recursive: true, force: true });
+      }
     }
   });
 
@@ -348,7 +355,7 @@ describe("worktree", () => {
       "[env]\r\n" +
       'CUSTOM_VAR = "hello"\r\n';
 
-    const worktreesDir = join(tempRepo, ".worktrees");
+    const worktreesDir = getDefaultWorktreesDir(tempRepo);
     const cargoDir = join(worktreesDir, ".cargo");
     mkdirSync(cargoDir, { recursive: true });
     const cargoConfig = join(cargoDir, "config.toml");
@@ -387,7 +394,7 @@ describe("worktree", () => {
       "[build]\n" +
       'target-dir = "/path/to/shared/target"\n' +
       "jobs = 4\n";
-    const worktreesDir = join(tempRepo, ".worktrees");
+    const worktreesDir = getDefaultWorktreesDir(tempRepo);
     const cargoDir = join(worktreesDir, ".cargo");
     mkdirSync(cargoDir, { recursive: true });
     const cargoConfig = join(cargoDir, "config.toml");
@@ -416,7 +423,7 @@ describe("worktree", () => {
       "[build]\n" +
       'target-dir = "/custom/target"\n' +
       "jobs = 2\n";
-    const worktreesDir = join(tempRepo, ".worktrees");
+    const worktreesDir = getDefaultWorktreesDir(tempRepo);
     const cargoDir = join(worktreesDir, ".cargo");
     mkdirSync(cargoDir, { recursive: true });
     const cargoConfig = join(cargoDir, "config.toml");
@@ -435,7 +442,7 @@ describe("worktree", () => {
       "[build]\n" +
       'target-dir = "/custom/shared/target"\n' +
       "jobs = 4\n";
-    const worktreesDir = join(tempRepo, ".worktrees");
+    const worktreesDir = getDefaultWorktreesDir(tempRepo);
     const cargoDir = join(worktreesDir, ".cargo");
     mkdirSync(cargoDir, { recursive: true });
     const cargoConfig = join(cargoDir, "config.toml");
@@ -462,7 +469,7 @@ describe("worktree", () => {
       "# User authored config with dotted key\n" +
       'build.target-dir = "/custom/dotted/target"\n' +
       "build.jobs = 4\n";
-    const worktreesDir = join(tempRepo, ".worktrees");
+    const worktreesDir = getDefaultWorktreesDir(tempRepo);
     const cargoDir = join(worktreesDir, ".cargo");
     mkdirSync(cargoDir, { recursive: true });
     const cargoConfig = join(cargoDir, "config.toml");
@@ -620,6 +627,86 @@ describe("worktree", () => {
     const rem = await removeWorktree("target-clean-test", { repoRoot: tempRepo });
     expect(rem.status).toBe("removed");
     expect(existsSync(res.path)).toBe(false);
+  });
+
+  it("defaults worktree pool to sibling <repo>.worktrees directory", async () => {
+    const expectedPool = `${tempRepo}.worktrees`;
+    expect(getDefaultWorktreesDir(tempRepo)).toBe(expectedPool);
+    expect(getWorktreesDir(tempRepo)).toBe(expectedPool);
+
+    const res = await createWorktree("sibling-default-wt", "main", tempRepo);
+    expect(res.status).toBe("created");
+    expect(res.path).toBe(join(expectedPool, "sibling-default-wt"));
+    expect(existsSync(res.path)).toBe(true);
+  });
+
+  it("strips .git suffix when computing default pool for bare repositories", async () => {
+    const parentDir = realpathSync(mkdtempSync(join(tmpdir(), "sirius-bare-parent-")));
+    const bareRepo = join(parentDir, "my-project.git");
+    const expectedPool = join(parentDir, "my-project.worktrees");
+    try {
+      await Bun.$`git init --bare ${bareRepo}`.quiet();
+      expect(getDefaultWorktreesDir(bareRepo)).toBe(expectedPool);
+      expect(getWorktreesDir(bareRepo)).toBe(expectedPool);
+      expect(getDefaultWorktreesDir(join(parentDir, ".git"))).toBe(join(parentDir, ".git.worktrees"));
+    } finally {
+      if (existsSync(parentDir)) {
+        rmSync(parentDir, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it("preserves backward compatibility for legacy .worktrees/ pool", async () => {
+    const legacyPool = join(tempRepo, ".worktrees");
+    const legacyWtPath = join(legacyPool, "legacy-wt");
+    await Bun.$`git -C ${tempRepo} worktree add -b legacy-wt ${legacyWtPath}`.quiet();
+
+    expect(getWorktreesDir(tempRepo)).toBe(resolve(legacyPool));
+
+    const res = await createWorktree("legacy-wt-2", "main", tempRepo);
+    expect(res.status).toBe("created");
+    expect(res.path).toBe(join(legacyPool, "legacy-wt-2"));
+    expect(existsSync(res.path)).toBe(true);
+  });
+
+  it("resolves sibling <repo>.worktrees pool when invoked from inside a linked worktree", async () => {
+    const expectedPool = `${tempRepo}.worktrees`;
+    const wtRes = await createWorktree("inside-linked-wt", "main", tempRepo);
+    expect(wtRes.status).toBe("created");
+
+    // Calling getWorktreesDir from inside the sole linked worktree must not resolve dirname(tempRepo)
+    expect(getWorktreesDir(wtRes.path)).toBe(expectedPool);
+
+    // Adding a second linked worktree from inside the first must land in the same sibling pool
+    const wtRes2 = await createWorktree("inside-linked-wt-2", "main", wtRes.path);
+    expect(wtRes2.status).toBe("created");
+    expect(wtRes2.path).toBe(join(expectedPool, "inside-linked-wt-2"));
+    expect(getWorktreesDir(wtRes.path)).toBe(expectedPool);
+  });
+
+  it("writes pool cargo config when using env-var or git-config overrides", async () => {
+    writeFileSync(join(tempRepo, "Cargo.toml"), '[package]\nname = "test"\nversion = "0.1.0"\n');
+
+    const envPool = mkdtempSync(join(tmpdir(), "sirius-cargo-env-pool-"));
+    const cfgPool = mkdtempSync(join(tmpdir(), "sirius-cargo-cfg-pool-"));
+    try {
+      process.env.WORKTREES_DIR = envPool;
+      expect(getWorktreesDir(tempRepo)).toBe(resolve(envPool));
+      expect(existsSync(join(envPool, ".cargo", "config.toml"))).toBe(true);
+      delete process.env.WORKTREES_DIR;
+
+      await Bun.$`git -C ${tempRepo} config sirius.worktreesDir ${cfgPool}`.quiet();
+      expect(getWorktreesDir(tempRepo)).toBe(resolve(cfgPool));
+      expect(existsSync(join(cfgPool, ".cargo", "config.toml"))).toBe(true);
+    } finally {
+      delete process.env.WORKTREES_DIR;
+      if (existsSync(envPool)) {
+        rmSync(envPool, { recursive: true, force: true });
+      }
+      if (existsSync(cfgPool)) {
+        rmSync(cfgPool, { recursive: true, force: true });
+      }
+    }
   });
 
   it("executes hygiene and env commands successfully", async () => {
