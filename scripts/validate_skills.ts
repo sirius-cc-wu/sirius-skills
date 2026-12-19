@@ -54,6 +54,7 @@ for (const name of requiredTracks) {
 }
 
 // 4. Universal skill structure checks
+const catalogContent = readFileSync(skillCatalog, "utf-8");
 for (const name of discovered) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) fail(`invalid skill name: ${name}`);
   const skillFile = join(skillsDir, name, "SKILL.md");
@@ -73,6 +74,10 @@ for (const name of discovered) {
     if (desc.includes(": ") && !desc.startsWith('"') && !desc.startsWith("'") && !desc.startsWith(">-") && !desc.startsWith("|")) {
       fail(`description containing ': ' must be YAML-quoted in ${skillFile}`);
     }
+  }
+
+  if (!catalogContent.includes(`| \`${name}\` |`)) {
+    fail(`skill catalog missing ${name}`);
   }
 }
 
@@ -213,7 +218,6 @@ for (const [name, type] of templateTypes) {
 }
 
 // 9. Catalog & documentation content checks
-const catalogContent = readFileSync(skillCatalog, "utf-8");
 if (!/^# Skill Catalog$/m.test(catalogContent)) fail("skill catalog missing title");
 if (!/^# Source Catalog$/m.test(readFileSync(sourceCatalog, "utf-8"))) {
   fail("source catalog missing title");
