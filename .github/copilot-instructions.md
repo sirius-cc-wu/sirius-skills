@@ -3,10 +3,10 @@
 Follow the repository's nearest `AGENTS.md` and the relevant skill's
 `SKILL.md`.
 
-The active catalog is profile-driven. `skill-sets/all.txt` lists every
-deployable skill, `workflow.txt` defines the default install, and the remaining
-profiles compose specialist workflows. Keep profile membership, the skill
-catalog, and discovered skill directories consistent.
+`skills/<name>/SKILL.md` is the canonical source of truth, discovered directly
+by directory. Consumer workflow repositories (`thinker` and `thinker-fleet`) own
+their own sync manifests and pull skills directly from `skills/`. Run
+`bun run validate` and `bun run test` to verify changes.
 
 Do not restore the retired Sirius spec-driven runtime, command catalog, or
 planning state model. The iterative-design skills create durable artifacts but

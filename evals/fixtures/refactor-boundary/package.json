@@ -1,8 +1,0 @@
-{
-  "name": "fixture-refactor-boundary",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "test": "bun test"
-  }
-}

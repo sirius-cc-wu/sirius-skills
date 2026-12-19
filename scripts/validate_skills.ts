@@ -12,26 +12,11 @@ const sourceCatalog = join(root, "catalog/sources.md");
 const relationshipGuide = join(root, "catalog/skill-relationships.md");
 const relationshipSvg = join(root, "catalog/skill-relationships.svg");
 const trackDirectory = join(root, "catalog/tracks");
-const profileDirectory = join(root, "skill-sets");
-const allProfile = join(profileDirectory, "all.txt");
-const retiredLedger = join(root, "catalog/retired-skills.tsv");
-const externalProfiles = [
-  join(root, "catalog/external-skill-sets/addy-osmani.txt"),
-];
+const skillsDir = join(root, "skills");
 
 function fail(message: string): never {
   console.error(message);
   process.exit(1);
-}
-
-function readProfile(filePath: string): string[] {
-  if (!existsSync(filePath)) {
-    fail(`missing profile file: ${filePath}`);
-  }
-  return readFileSync(filePath, "utf-8")
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0 && !line.startsWith("#"));
 }
 
 // 1. Core file existence checks
@@ -44,46 +29,8 @@ if (!existsSync(relationshipSvg)) fail(`missing ${relationshipSvg}`);
 if (!existsSync(trackDirectory) || !statSync(trackDirectory).isDirectory()) {
   fail(`missing ${trackDirectory}`);
 }
-if (!existsSync(allProfile)) fail(`missing ${allProfile}`);
-if (!existsSync(retiredLedger)) fail(`missing ${retiredLedger}`);
 
-// 2. Profile validation
-const profiles = [
-  "workflow",
-  "iterative-design",
-  "applying-uml-and-patterns",
-  "reverse-engineering",
-  "all",
-];
-
-for (const profile of profiles) {
-  const file = join(profileDirectory, `${profile}.txt`);
-  if (!existsSync(file)) fail(`missing skill profile ${profile}`);
-  const members = readProfile(file);
-  if (members.length === 0) fail(`skill profile is empty: ${profile}`);
-
-  const seen = new Set<string>();
-  const duplicates = new Set<string>();
-  for (const m of members) {
-    if (seen.has(m)) duplicates.add(m);
-    seen.add(m);
-  }
-  if (duplicates.size > 0) {
-    fail(`duplicate skills in ${profile}: ${Array.from(duplicates).join(" ")}`);
-  }
-}
-
-// Alias equality check
-const iterativeDesignMembers = readProfile(join(profileDirectory, "iterative-design.txt")).sort();
-const applyingUmlMembers = readProfile(join(profileDirectory, "applying-uml-and-patterns.txt")).sort();
-if (iterativeDesignMembers.length !== applyingUmlMembers.length ||
-    !iterativeDesignMembers.every((val, idx) => val === applyingUmlMembers[idx])) {
-  fail("applying-uml-and-patterns must remain an alias for iterative-design");
-}
-
-// all.txt must list every deployable skill in skills/ exactly once
-const expected = readProfile(allProfile);
-const skillsDir = join(root, "skills");
+// 2. Directory-driven skill discovery
 const discovered: string[] = [];
 for (const entry of readdirSync(skillsDir, { withFileTypes: true })) {
   if (entry.isDirectory() && existsSync(join(skillsDir, entry.name, "SKILL.md"))) {
@@ -91,70 +38,9 @@ for (const entry of readdirSync(skillsDir, { withFileTypes: true })) {
   }
 }
 discovered.sort();
-const expectedSorted = [...expected].sort();
-if (expectedSorted.length !== discovered.length ||
-    !expectedSorted.every((val, idx) => val === discovered[idx])) {
-  fail("skill-sets/all.txt must list every deployable skill exactly once");
-}
+if (discovered.length === 0) fail("no deployable skills found under skills/");
 
-const managedByName = new Set<string>(expected);
-
-// 3. Retired skills ledger validation
-const retiredByName = new Map<string, string>();
-let retiredCount = 0;
-const retiredContent = readFileSync(retiredLedger, "utf-8");
-for (const rawLine of retiredContent.split("\n")) {
-  const line = rawLine.trim();
-  if (!line || line.startsWith("#")) continue;
-
-  const parts = line.split("\t");
-  if (parts.length !== 2) fail(`malformed retired skill entry: ${line}`);
-  const [name, revision] = parts;
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) fail(`invalid retired skill name: ${name}`);
-  if (!/^[0-9a-f]{40}$/.test(revision)) fail(`invalid retirement evidence revision for ${name}`);
-  if (retiredByName.has(name)) fail(`duplicate retired skill: ${name}`);
-  if (managedByName.has(name)) fail(`active skill is also retired: ${name}`);
-  if (existsSync(join(root, "skills", name))) fail(`retired skill still has a package: ${name}`);
-
-  retiredByName.set(name, revision);
-  retiredCount++;
-}
-
-if (retiredCount === 0) fail("retired skill ledger is empty");
-
-// 4. External profiles validation
-const externalByName = new Set<string>();
-let externalCount = 0;
-for (const extProfile of externalProfiles) {
-  if (!existsSync(extProfile)) fail(`missing external skill profile: ${extProfile}`);
-  const rawContent = readFileSync(extProfile, "utf-8");
-  if (!/^# Source revision: [0-9a-f]{40}$/m.test(rawContent)) {
-    fail(`external skill profile missing pinned source revision: ${extProfile}`);
-  }
-  const extSkills = readProfile(extProfile);
-  if (extSkills.length === 0) fail(`external skill profile is empty: ${extProfile}`);
-
-  for (const name of extSkills) {
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) fail(`invalid external skill name: ${name}`);
-    if (externalByName.has(name)) fail(`duplicate external skill: ${name}`);
-    if (managedByName.has(name)) fail(`external skill is active in Sirius catalog: ${name}`);
-    if (retiredByName.has(name)) fail(`external skill is retired in Sirius ledger: ${name}`);
-    externalByName.add(name);
-    externalCount++;
-  }
-}
-
-// 5. Profile member existence check
-for (const profile of profiles) {
-  const file = join(profileDirectory, `${profile}.txt`);
-  for (const name of readProfile(file)) {
-    if (!managedByName.has(name)) {
-      fail(`${profile} references unmanaged skill ${name}`);
-    }
-  }
-}
-
-// 6. Workflow tracks existence
+// 3. Workflow tracks existence
 const requiredTracks = [
   "repository-workflow",
   "client-to-code",
@@ -167,12 +53,10 @@ for (const name of requiredTracks) {
   if (!existsSync(trackFile)) fail(`missing workflow track ${name}`);
 }
 
-// 7. Universal skill structure checks
-const catalogContent = readFileSync(skillCatalog, "utf-8");
-for (const name of expected) {
-  if (!/^[a-z0-9-]+$/.test(name)) fail(`invalid skill name in managed set: ${name}`);
-  const skillFile = join(root, "skills", name, "SKILL.md");
-  if (!existsSync(skillFile)) fail(`missing ${skillFile}`);
+// 4. Universal skill structure checks
+for (const name of discovered) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) fail(`invalid skill name: ${name}`);
+  const skillFile = join(skillsDir, name, "SKILL.md");
   const content = readFileSync(skillFile, "utf-8");
 
   if (!new RegExp(`^name:\\s*${name}$`, "m").test(content)) {
@@ -190,36 +74,33 @@ for (const name of expected) {
       fail(`description containing ': ' must be YAML-quoted in ${skillFile}`);
     }
   }
-
-  if (!/^## Workflow/m.test(content)) fail(`missing Workflow in ${skillFile}`);
-  if (!catalogContent.includes(`| \`${name}\` |`)) {
-    fail(`skill catalog missing ${name}`);
-  }
 }
 
-// 8. Shared reference check
-const sharedReference = join(root, "docs/shared/config-surface-governance.md");
-if (!existsSync(sharedReference)) fail(`missing ${sharedReference}`);
-const sharedTargets = [
-  join(root, "skills/behavior-preserving-refactoring/references/config-surface-governance.md"),
+// 5. Embedded reference check
+const configSurfaceRef = join(
+  root,
+  "skills/behavior-preserving-refactoring/references/config-surface-governance.md"
+);
+if (!existsSync(configSurfaceRef)) fail(`missing ${configSurfaceRef}`);
+
+// 6. Documentation specialist skills checks
+const specialistSkills = [
+  "select-technical-artifacts",
+  "design-repository-artifact-layout",
+  "vision",
+  "specify-quality-constraints",
+  "software-design-language-adaptation",
+  "design-rust-lifecycles",
+  "behavior-preserving-refactoring",
+  "architecture-decision-records",
+  "type-anchored-spec",
+  "design-smell",
+  "code-smell",
+  "recover-specification",
 ];
-for (const target of sharedTargets) {
-  if (!existsSync(target)) fail(`missing ${target}`);
-  if (readFileSync(sharedReference, "utf-8") !== readFileSync(target, "utf-8")) {
-    fail(`shared reference is out of sync: ${target}`);
-  }
-}
-
-// 9. Documentation specialist skills checks
-const iterativeAndReverse = new Set([
-  ...readProfile(join(profileDirectory, "iterative-design.txt")),
-  ...readProfile(join(profileDirectory, "reverse-engineering.txt")),
-]);
-const workflowSet = new Set(readProfile(join(profileDirectory, "workflow.txt")));
-const specialistSkills = Array.from(iterativeAndReverse).filter((x) => !workflowSet.has(x));
 
 for (const name of specialistSkills) {
-  const skillFile = join(root, "skills", name, "SKILL.md");
+  const skillFile = join(skillsDir, name, "SKILL.md");
   const content = readFileSync(skillFile, "utf-8");
   if (!/^## When to Use/m.test(content)) fail(`missing When to Use in ${skillFile}`);
   if (!content.includes("artifact-selection-budget.md")) {
@@ -233,16 +114,16 @@ for (const name of specialistSkills) {
   if (!/^## Verification/m.test(content)) fail(`missing Verification in ${skillFile}`);
 }
 
-// 10. Specific references & metadata checks
-const selectionSkill = join(root, "skills/select-technical-artifacts/SKILL.md");
-const selectionMetadata = join(root, "skills/select-technical-artifacts/agents/openai.yaml");
-const layoutSkill = join(root, "skills/design-repository-artifact-layout/SKILL.md");
-const layoutReference = join(root, "skills/design-repository-artifact-layout/references/artifact-layouts.md");
-const budgetReference = join(root, "skills/select-technical-artifacts/references/artifact-selection-budget.md");
-const frontmatterReference = join(root, "skills/design-repository-artifact-layout/references/markdown-artifact-frontmatter.md");
-const rustLifecycleSkill = join(root, "skills/design-rust-lifecycles/SKILL.md");
-const rustLifecycleTemplate = join(root, "skills/design-rust-lifecycles/assets/rust-lifecycle-design.md");
-const refactoringSkill = join(root, "skills/behavior-preserving-refactoring/SKILL.md");
+// 7. Specific references & metadata checks
+const selectionSkill = join(skillsDir, "select-technical-artifacts/SKILL.md");
+const selectionMetadata = join(skillsDir, "select-technical-artifacts/agents/openai.yaml");
+const layoutSkill = join(skillsDir, "design-repository-artifact-layout/SKILL.md");
+const layoutReference = join(skillsDir, "design-repository-artifact-layout/references/artifact-layouts.md");
+const budgetReference = join(skillsDir, "select-technical-artifacts/references/artifact-selection-budget.md");
+const frontmatterReference = join(skillsDir, "design-repository-artifact-layout/references/markdown-artifact-frontmatter.md");
+const rustLifecycleSkill = join(skillsDir, "design-rust-lifecycles/SKILL.md");
+const rustLifecycleTemplate = join(skillsDir, "design-rust-lifecycles/assets/rust-lifecycle-design.md");
+const refactoringSkill = join(skillsDir, "behavior-preserving-refactoring/SKILL.md");
 
 if (!existsSync(layoutReference)) fail(`missing ${layoutReference}`);
 if (!existsSync(budgetReference)) fail(`missing ${budgetReference}`);
@@ -302,13 +183,13 @@ if (!/^type:\s*"\[Descriptive artifact type\]"$/m.test(readFileSync(frontmatterR
   fail("frontmatter reference missing base type field");
 }
 
-const layoutMetadata = join(root, "skills/design-repository-artifact-layout/agents/openai.yaml");
+const layoutMetadata = join(skillsDir, "design-repository-artifact-layout/agents/openai.yaml");
 if (!existsSync(layoutMetadata)) fail("design-repository-artifact-layout missing agents/openai.yaml");
 if (!readFileSync(layoutMetadata, "utf-8").includes("$design-repository-artifact-layout")) {
   fail("artifact layout metadata missing skill invocation");
 }
 
-// 11. Template types frontmatter check
+// 8. Template types frontmatter check
 const templateTypes = [
   ["vision", "Vision"],
   ["specify-quality-constraints", "Supplementary Specification"],
@@ -317,8 +198,8 @@ const templateTypes = [
 ];
 
 for (const [name, type] of templateTypes) {
-  const files = [join(root, "skills", name, "SKILL.md")];
-  const refDir = join(root, "skills", name, "references");
+  const files = [join(skillsDir, name, "SKILL.md")];
+  const refDir = join(skillsDir, name, "references");
   if (existsSync(refDir) && statSync(refDir).isDirectory()) {
     for (const ref of readdirSync(refDir)) {
       if (ref.endsWith(".md")) {
@@ -331,7 +212,8 @@ for (const [name, type] of templateTypes) {
   if (!found) fail(`${name} template missing type: ${type}`);
 }
 
-// 12. Catalog & documentation content checks
+// 9. Catalog & documentation content checks
+const catalogContent = readFileSync(skillCatalog, "utf-8");
 if (!/^# Skill Catalog$/m.test(catalogContent)) fail("skill catalog missing title");
 if (!/^# Source Catalog$/m.test(readFileSync(sourceCatalog, "utf-8"))) {
   fail("source catalog missing title");
@@ -359,6 +241,4 @@ if (!/^## Consolidation history$/m.test(readmeContent)) {
   fail("README missing consolidation history");
 }
 
-console.log(`Validated ${expected.length} skills across ${profiles.length} profiles.`);
-console.log(`Validated ${externalCount} external add-on skills across ${externalProfiles.length} source profiles.`);
-console.log(`Validated ${retiredCount} retired skill tombstones.`);
+console.log(`Validated ${discovered.length} skills.`);

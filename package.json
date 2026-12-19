@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "test": "bun test tests",
-    "okf": "bun scripts/okf.ts"
+    "validate": "bun scripts/validate_skills.ts",
+    "okf": "bun scripts/okf.ts",
+    "worktree": "bun scripts/worktree.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"

@@ -41,11 +41,10 @@ applicable AGENTS.md with the narrowest enforceable rule. Avoid duplicating
 existing guidance or codifying a one-off incident.
 ```
 
-## Optional external add-ons
+## Optional add-on prompts
 
-These skills come from the pinned Addy Osmani collection.
-The `all` installation provides the curated add-on set; the skills remain
-outside the Sirius catalog and named profiles.
+These example prompts cover discovery, adversarial review, code quality, and
+version-control workflows.
 
 ```text
 Use interview-me to ask one question at a time until my intended outcome, user,
@@ -101,7 +100,7 @@ durable set; do not create or edit files.
 ```
 
 ```text
-With the `all` installation, use documentation-and-adrs to capture our accepted
+Use documentation-and-adrs (or architecture-decision-records) to capture our accepted
 choice of PostgreSQL for transactional services. Preserve local ADR conventions,
 identifier rules, authority, alternatives, consequences, and supersession; do
 not implement or commit anything.
@@ -157,14 +156,14 @@ without introducing speculative traits or typestate.
 ```
 
 ```text
-With the `all` installation, use test-driven-development to add this behavior
+Use test-driven-development to add this behavior
 from the approved examples. Otherwise, follow the repository's implementation
 and verification guidance. Demonstrate that the focused checks detect the
 missing behavior, then run the relevant regression suite.
 ```
 
 ```text
-With the `all` installation, use browser-testing-with-devtools when browser
+Use browser-testing-with-devtools when browser
 behavior needs real runtime, DOM, console, network, performance, or visual
 evidence. Use debugging-and-error-recovery when tests fail, builds break,
 behavior does not match expectations, or another unexpected error needs

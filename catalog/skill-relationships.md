@@ -163,11 +163,7 @@ endlegend
 @enduml
 ```
 
-The gray nodes belong to the pinned Addy Osmani external
-collection. They are not part of the Sirius catalog or named profiles.
-`just install <target-project> all` or `just install-global all` installs the
-11 curated add-ons; other profiles do not. The diagram shows one optional
-composition. `interview-me` confirms one requester's intent.
+The gray nodes represent external or adapted skills from Addy Osmani's `agent-skills` collection. The diagram shows one optional composition. `interview-me` confirms one requester's intent.
 `idea-refine` turns that intent into a focused, user-confirmed candidate
 one-pager. It can prepare a candidate direction or business-case hypothesis,
 but it cannot approve an investment decision. `vision` guides

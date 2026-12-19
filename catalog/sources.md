@@ -13,7 +13,7 @@ may distill concepts from several sources.
 | Addy Osmani's `interview-me` and `idea-refine` at revision [`5a1b82d`](https://github.com/addyosmani/agent-skills/tree/5a1b82d6445d1e2f0abeea1072851419a50c0e5c) | `vision`, `design-repository-artifact-layout` | Optional requester-intent clarification and candidate-direction refinement; the confirmed idea remains candidate input |
 | ISO/IEC/IEEE 42010 architecture-description practice, Simon Brown's C4 model, SEI quality-attribute scenario practice, and accumulated Sirius architecture guidance | `design-software-architecture` | Stakeholder-question-driven architecture views, architecturally significant requirements, system context, major component and deployment boundaries, measurable quality scenarios, candidate trade-offs, minimal documentation, and verification evidence |
 | Sirius durable-artifact and risk-driven delivery practice | `select-technical-artifacts`, `design-repository-artifact-layout`, `iterative-risk-driven-development` | Value, ownership, and lifecycle selection gates; executable-first dispositions; repository-first convention discovery; artifact lifecycle separation; minimal layouts; canonical paths; linking; migration; risk-driven objective selection; boundary-sensitive refactoring gates; native responsibility, ownership, and verification coordination; parent-outcome reconciliation; validation; Rust lifecycle pressure; and authorized commit boundaries |
-| Craig Larman, *Applying UML and Patterns* | Larman-derived analysis and object-design skills in [`applying-uml-and-patterns.txt`](../skill-sets/applying-uml-and-patterns.txt) | Iterative scope framing, project vision, use cases, supplementary requirements, glossaries, domain models, system sequence diagrams, operation contracts, GRASP responsibility reasoning adapted to language-native owners, use-case realizations, design class diagrams, patterns, implementation, testing, and refactoring |
+| Craig Larman, *Applying UML and Patterns* | `architecture`, `system-behavior`, `specify-quality-constraints`, `software-design-language-adaptation`, `design-rust-lifecycles`, `behavior-preserving-refactoring`, `vision`, `architecture-decision-records` | Iterative scope framing, project vision, use cases, supplementary requirements, glossaries, domain models, system sequence diagrams, operation contracts, GRASP responsibility reasoning adapted to language-native owners, use-case realizations, design class diagrams, patterns, implementation, testing, and refactoring |
 | Kunchenguid's [`vision`](https://github.com/kunchenguid/vision/tree/7a20c38181151ec67efdf8fa2cb03a60123a7b83) at revision `7a20c38181151ec67efdf8fa2cb03a60123a7b83` | `vision` | Evidence-backed vision drafting, explicit non-goals, accept-or-resist criteria, boundary-case stress tests, existing-vision delta mode, and authority approval; adapted without requiring an interactive review-board runtime |
 | Rust ownership conventions and accumulated Sirius Rust design practice | `software-design-language-adaptation`, `design-rust-lifecycles` | Native responsibility realization, ownership and capability transfer, consuming transitions, RAII and explicit shutdown, staged startup, rollback, async cancellation, supervision, vertical verification retention, and evidence-driven abstraction |
 | Sirius specification review practice, Craig Larman's operation contracts, and Gojko Adzic's *Specification by Example* | `recover-specification` | Normative contracts with pre- and postconditions, rules illustrated by concrete examples that can fail, separation of required behavior from observed implementation, and decision-owner approval of intent |
@@ -25,14 +25,13 @@ may distill concepts from several sources.
 The detailed concept-to-skill mapping is maintained in the
 [Skill Catalog](skills.md).
 
-## External skill add-ons
+## External reference collections
 
-The `all` installation fetches these upstream skills without copying them into
-the Sirius active catalog:
+Addy Osmani's [`agent-skills`](https://github.com/addyosmani/agent-skills/tree/5a1b82d6445d1e2f0abeea1072851419a50c0e5c) at revision `5a1b82d6445d1e2f0abeea1072851419a50c0e5c` is an upstream reference collection. Some skills from that collection are adapted directly under `skills/`; others remain external:
 
-| Source | Pinned revision | Installed names | Installation surface |
-|---|---|---|---|
-| Addy Osmani's [`agent-skills`](https://github.com/addyosmani/agent-skills/tree/5a1b82d6445d1e2f0abeea1072851419a50c0e5c) | `5a1b82d6445d1e2f0abeea1072851419a50c0e5c` | `interview-me`, `idea-refine`, `spec-driven-development`, `test-driven-development`, `browser-testing-with-devtools`, `debugging-and-error-recovery`, `code-review-and-quality`, `code-simplification`, `git-workflow-and-versioning`, `documentation-and-adrs` | `just install <target-project> all` or `just install-global all` only |
+| Source | Pinned revision | Referenced names |
+|---|---|---|
+| Addy Osmani's [`agent-skills`](https://github.com/addyosmani/agent-skills/tree/5a1b82d6445d1e2f0abeea1072851419a50c0e5c) | `5a1b82d6445d1e2f0abeea1072851419a50c0e5c` | `interview-me`, `idea-refine`, `spec-driven-development`, `test-driven-development`, `browser-testing-with-devtools`, `debugging-and-error-recovery`, `code-review-and-quality`, `code-simplification`, `git-workflow-and-versioning`, `documentation-and-adrs` |
 
 ## Proposed Sources
 

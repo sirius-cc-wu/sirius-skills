@@ -8,15 +8,6 @@ function read(relPath: string): string {
   return fs.readFileSync(path.join(REPO_ROOT, relPath), "utf-8");
 }
 
-function profileNames(relPath: string): Set<string> {
-  const lines = read(relPath).split(/\r?\n/);
-  return new Set(
-    lines
-      .map((l) => l.trim())
-      .filter((l) => l.length > 0 && !l.startsWith("#"))
-  );
-}
-
 describe("quality-constraints", () => {
   test("quality_constraint skill preserves requirements and design boundary", () => {
     const skill = read("skills/specify-quality-constraints/SKILL.md").replace(/\s+/g, " ");
@@ -38,12 +29,10 @@ describe("quality-constraints", () => {
   test("quality_constraint skill is active and routable", () => {
     const name = "specify-quality-constraints";
 
-    expect(profileNames("skill-sets/all.txt").has(name)).toBe(true);
-    expect(profileNames("skill-sets/iterative-design.txt").has(name)).toBe(true);
-    expect(profileNames("skill-sets/applying-uml-and-patterns.txt").has(name)).toBe(true);
-    expect(profileNames("skill-sets/workflow.txt").has(name)).toBe(false);
-    expect(profileNames("skill-sets/reverse-engineering.txt").has(name)).toBe(false);
-
+    expect(fs.existsSync(path.join(REPO_ROOT, "skills/specify-quality-constraints/SKILL.md"))).toBe(true);
+    expect(read("skills/specify-quality-constraints/SKILL.md")).toMatch(
+      /^name:\s*specify-quality-constraints$/m
+    );
     expect(read("catalog/skill-relationships.md")).toContain(name);
   });
 });

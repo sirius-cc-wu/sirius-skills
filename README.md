@@ -8,121 +8,26 @@ evolution skills.
 Skills are independently deployable; profiles provide convenient installations
 without turning the catalog into a mandatory lifecycle.
 
-## Install
+## How skills are consumed
 
-Install the two generic repository workflow skills into a target project by
-default:
+`sirius-skills` is a pure skill collection without installation scripts,
+profiles, or a retirement ledger. `skills/<name>/SKILL.md` is the canonical
+source of truth, discovered directly by directory.
 
-```bash
-just install ~/Projects/sirius-say
-```
+Workflow repositories own their own sync manifests and pull only the skills
+they need:
 
-Install a named profile into the same target project:
+- **`thinker`** (interactive human + agent workflows) and **`thinker-fleet`**
+  (automated loops) declare their selected skills in `package.json` under
+  `"sirius-skills"` and run their own `scripts/sync_skills.ts` to copy from
+  `skills/<name>/` and record `.sirius-skills.lock`.
+- For ad-hoc use outside those repositories, copy `skills/<name>/` directly
+  into a target project's `.agents/skills/` directory or point an external
+  skills CLI at `skills/`.
 
-```bash
-just install ~/Projects/sirius-say iterative-design
-just install ~/Projects/sirius-say reverse-engineering
-just install ~/Projects/sirius-say all
-```
-
-The target project must exist. The default command refreshes shared references
-and creates source links under `<target-project>/.agents/skills/`. Changes in
-this repository's `skills/` directory are therefore available in the target
-without a global reinstall. `just install-local` is an explicit alias with the
-same target-project and optional-profile parameters.
-
-Available profiles are defined in [`skill-sets/`](skill-sets/):
-
-| Profile | Purpose |
-|---|---|
-| `workflow` | Interactive change walkthroughs and pull-request publication |
-| `iterative-design` | Entry routing, technical-artifact selection, software architecture design, architecture decision documentation, artifact layout design, question-driven iterations, support-envelope and boundary-sensitive refactoring gates, native responsibility and optional object design, language adaptation, tested implementation, and scoped commits |
-| `applying-uml-and-patterns` | Compatibility alias for `iterative-design` |
-| `reverse-engineering` | Compatibility profile for technical-artifact selection, artifact placement, recorded-decision discovery, and prescriptive specifications for existing behavior; it does not perform system recovery |
-| `all` | Every active Sirius skill in the catalog, plus all pinned external add-ons |
-
-Remove the default or a named profile later:
-
-```bash
-just uninstall ~/Projects/sirius-say
-just uninstall ~/Projects/sirius-say iterative-design
-```
-
-`just uninstall-local` is an explicit alias for the default removal.
-Uninstallation removes only target-project links that still point into this
-checkout.
-
-Use the explicit global commands when the skills must be available outside
-this project:
-
-```bash
-just install-global
-just install-global iterative-design
-just uninstall-global
-just uninstall-global iterative-design
-```
-
-The `install-packaged` and `uninstall-packaged` compatibility aliases retain
-the global behavior and accept the same optional profile. Global installation
-uses `npx --yes skills` so the CLI can bootstrap noninteractively for GitHub
-Copilot, Codex, Antigravity, and Antigravity CLI. The upstream CLI stores the
-shared global skills in `~/.agents/skills`, while Antigravity CLI discovers
-global skills in `~/.gemini/config/skills`. Global installation therefore
-creates a per-skill compatibility link in the Antigravity directory without
-replacing unrelated entries. Global uninstallation and retired-skill cleanup
-remove only links that still point to their expected canonical installation.
-
-`just install <target-project> all` also installs the pinned skills listed in
-[`catalog/external-skill-sets/`](catalog/external-skill-sets/): 10 add-ons from
-Addy Osmani's `agent-skills`. They remain external to the Sirius catalog and
-are not installed by other profiles. The external install uses the target project's scope for
-`just install <target-project> all` and global scope for
-`just install-global all`. The matching uninstall command removes the same
-external names. Local removal requires each target `skills-lock.json` entry to
-match its upstream repository, so a same-named skill from another source is
-preserved.
-
-A successful global installation also records its skill names in host-local
-state at `$XDG_STATE_HOME/sirius-skills/managed-skills.txt`, or
-`~/.local/state/sirius-skills/managed-skills.txt` when `XDG_STATE_HOME` is not
-set. Local source links do not use this global ownership state.
-
-## Skill lifecycle and retired installations
-
-A deprecated skill remains in the active catalog and profiles until users have
-migration guidance. Once retired, its name is removed from those active
-surfaces and appended to the [retirement ledger](catalog/retired-skills.tsv).
-The ledger records retired local skills recovered from Git history and later
-catalog retirements. External skills installed alongside Sirius are excluded.
-
-Every local install and uninstall first removes retired links that still point
-into this checkout. Run that cleanup directly with:
-
-```bash
-just prune-retired-local ~/Projects/sirius-say
-```
-
-Every global install and uninstall first prunes installed names that are both
-in the retirement ledger and in this computer's Sirius ownership state. Run
-that safe global cleanup directly with:
-
-```bash
-just prune-retired
-```
-
-Installations made before ownership state existed cannot be attributed safely:
-`npx skills` currently reports their names and paths but no source repository.
-The safe command reports matching unowned names without deleting them. After
-checking that those names are old Sirius copies rather than same-named skills
-from another project, remove them explicitly:
-
-```bash
-just prune-retired-legacy
-```
-
-The legacy command removes matching global skills by name, so review its
-candidates first. Each computer must run updated repository tooling at least
-once; one computer cannot remove installations on another computer.
+This repository also keeps shared scripts used across both `thinker` and
+`thinker-fleet` (`scripts/worktree.ts` and `scripts/okf.ts`) alongside
+structural skill validation (`scripts/validate_skills.ts`).
 
 ## Catalog and workflow tracks
 
@@ -143,12 +48,6 @@ The [Skill Relationships](catalog/skill-relationships.md) views summarize
 normal handoffs and optional feedback paths. The README image renders the
 overview; the embedded PlantUML remains its canonical source. Select the
 smallest set of skills that addresses the current risk or outcome.
-
-The [subagent review-fix loop](docs/subagent-review-fix-loop.md) shows how a
-controller in Pi or Antigravity CLI starts read-only review agents, sends only
-merge-required findings to a fixer, starts a fresh review after each fix, and
-preserves human control of publication and merge actions. Its PlantUML diagrams
-show the role boundaries and iterative handoffs.
 
 Use `tech-lead` at task intake to classify the request through the 3-Tier Sizing Gate, select the matching playbook, and coordinate isolated builder worktrees without writing application code in chat.
 
@@ -171,9 +70,8 @@ separates artifact lifecycles, and recommends the smallest structure with
 obvious canonical paths. Recommendations are read-only unless repository
 changes are explicitly authorized.
 
-For upstream intent and idea refinement, optionally compose Addy Osmani's
-[`interview-me`](https://github.com/addyosmani/agent-skills/blob/5a1b82d6445d1e2f0abeea1072851419a50c0e5c/skills/interview-me/SKILL.md)
-and
+For upstream intent and idea refinement, optionally compose
+[`interview-me`](skills/interview-me/SKILL.md) and external
 [`idea-refine`](https://github.com/addyosmani/agent-skills/blob/5a1b82d6445d1e2f0abeea1072851419a50c0e5c/skills/idea-refine/SKILL.md).
 `interview-me` confirms what one requester actually wants; `idea-refine`
 explores alternatives and produces a confirmed candidate-direction one-pager.
@@ -181,9 +79,7 @@ Choose one candidate-direction artifact. Use `docs/ideas/` for an idea
 one-pager from `idea-refine`. Use a feature path only when local governance
 defines it. Do not create a new proposal artifact. The result remains candidate
 input, not organizational approval. Use `tech-lead` when routing the approved
-candidate into a playbook. `just install <target-project> all` or
-`just install-global all` provides these two skills as external add-ons; they
-are not Sirius catalog entries or named-profile members.
+candidate into a playbook.
 
 `author-software-proposal` and `inception` are retired. Existing proposal and
 inception artifacts remain valid at their recorded revisions. Use external
@@ -218,16 +114,15 @@ provide an independent oracle, follow repository-native implementation and
 verification guidance.
 
 `test-driven-implementation` is retired. Existing behavior-slice evidence
-remains valid at its recorded revision. With the `all` installation, use the
-external `test-driven-development` add-on for new logic, bug fixes, and behavior
-changes. Use external `browser-testing-with-devtools` when browser behavior
-needs real runtime, DOM, console, network, performance, or visual evidence. Use
-external `debugging-and-error-recovery` when tests fail, builds break, behavior
-does not match expectations, or another unexpected error needs systematic
-root-cause analysis. Use `iterative-risk-driven-development` when implementation
-needs coordinated analysis, design, verification, or iteration commits.
-Otherwise, implement the bounded behavior through the consuming repository's
-own workflow.
+remains valid at its recorded revision. Use `test-driven-development` for new
+logic, bug fixes, and behavior changes. Use `browser-testing-with-devtools` when
+browser behavior needs real runtime, DOM, console, network, performance, or
+visual evidence. Use `debugging-and-error-recovery` when tests fail, builds
+break, behavior does not match expectations, or another unexpected error needs
+systematic root-cause analysis. Use `iterative-risk-driven-development` when
+implementation needs coordinated analysis, design, verification, or iteration
+commits. Otherwise, implement the bounded behavior through the consuming
+repository's own workflow.
 
 Use `doubt-driven-development` to subject
 a non-trivial in-flight claim to fresh-context adversarial review with
@@ -243,8 +138,8 @@ undocumented current design by itself.
 and architecture, reconciliation records, and fixed-revision evidence remain
 valid. Use a responsible external process when current-system behavior or
 architecture needs new evidence. Use `recover-specification` (or `tech-lead`
-for playbook routing) when material that depends on current-system claims needs a prescriptive specification or readiness decision. The
-`reverse-engineering` compatibility profile installs
+for playbook routing) when material that depends on current-system claims needs
+a prescriptive specification or readiness decision. Use
 `select-technical-artifacts` and `design-repository-artifact-layout` for
 artifact disposition and placement, and `recover-specification` for
 prescriptive specifications of existing behavior.
@@ -257,31 +152,28 @@ concise code locators and
 waits for explicit confirmation before advancing. It establishes understanding
 without approving, committing, or replacing formal code review.
 
-`simplify` is retired. With the `all` installation, use external
-`code-review-and-quality` for formal review. Route readability and
-local-complexity findings to external `code-simplification`. Route findings
-about established responsibility, dependency, variation, or configuration
-ownership to `behavior-preserving-refactoring`. Route material boundary
-findings to `iterative-risk-driven-development`. A direct, independently
-bounded structural request may enter its owner without first passing through
-review.
+`simplify` is retired. Use `code-review-and-quality` for formal review. Route
+readability and local-complexity findings to `code-simplification`. Route
+findings about established responsibility, dependency, variation, or
+configuration ownership to `behavior-preserving-refactoring`. Route material
+boundary findings to `iterative-risk-driven-development`. A direct,
+independently bounded structural request may enter its owner without first
+passing through review.
 
-`commit` is retired. With the `all` installation, use the external
-`git-workflow-and-versioning` add-on for standalone commits, branches, worktrees,
-releases, and semantic versioning. Otherwise, follow repository instructions
-directly: review the state and diffs, run proportional checks, stage only
-intended paths, and create a message that follows local conventions.
-`iterative-risk-driven-development` retains its authorized, scoped commit step
-for work executed as an iteration.
+`commit` is retired. Use `git-workflow-and-versioning` for standalone commits,
+branches, worktrees, releases, and semantic versioning. Otherwise, follow
+repository instructions directly: review the state and diffs, run proportional
+checks, stage only intended paths, and create a message that follows local
+conventions. `iterative-risk-driven-development` retains its authorized, scoped
+commit step for work executed as an iteration.
 
 `record-architecture-decision` is retired. Existing ADRs and decision
-inventories remain valid at their recorded revisions. With the `all`
-installation, use external `documentation-and-adrs` for significant technical
-decisions and durable documentation. Preserve repository ADR conventions,
-identifier rules, authority, status, history, and supersession. For other
-profiles, follow repository-native ADR guidance. Keep local pattern and
-responsibility choices in their owning design artifacts unless they need an
-independent architecture-decision lifecycle.
+inventories remain valid at their recorded revisions. Use
+`architecture-decision-records` (or `documentation-and-adrs`) for significant
+technical decisions and durable documentation. Preserve repository ADR
+conventions, identifier rules, authority, status, history, and supersession.
+Keep local pattern and responsibility choices in their owning design artifacts
+unless they need an independent architecture-decision lifecycle.
 
 The [repository structure and skill-relationship comparison](catalog/agent-skill-repository-structures.md)
 uses PlantUML views to show how two related projects organize skill authoring,
@@ -356,48 +248,34 @@ parent outcome. See the [Source Catalog](catalog/sources.md) for provenance.
 
 ## Validation
 
-Validate skill structure, profile membership, shared references, catalogs, and
-collection-specific contracts. This also runs the free deterministic routing
-evals:
+Validate skill structure, specialist contracts, catalogs, and embedded
+references:
 
 ```bash
-just validate
-just test
+bun run validate
+bun run test
 ```
 
-Run only the routing evals while authoring skill descriptions or eval cases:
-
-```bash
-just eval-routing
-```
-
-See [Skill Evals](evals/README.md) for the case format, current pilot coverage,
-and the boundary between deterministic routing checks and model-executed
-behavioral evals. Behavioral execution, its optional non-gating semantic judge,
-and judge calibration are opt-in and never run as part of normal validation.
+Runtime and behavioral evaluation lives in `thinker` (interactive `/reflect` and
+Gate 1/2) and `thinker-fleet` (automated `agy` loops), which feed learnings
+back to `sirius-skills`.
 
 ## Repository layout
 
-- `skills/*/SKILL.md`: deployable agent workflows
-- `skill-sets/*.txt`: canonical installation profiles
-- `catalog/external-skill-sets/`: source-specific pinned membership for external add-ons
+- `skills/*/SKILL.md`: canonical, independently deployable agent workflows
+- `scripts/validate_skills.ts`: directory-driven skill and catalog validation
+- `scripts/worktree.ts`: shared git worktree helper for `thinker` and `thinker-fleet`
+- `scripts/okf.ts`: shared OKF frontmatter and index utility for `thinker` and `thinker-fleet`
 - `catalog/skills.md`: skill responsibilities and boundaries
 - `catalog/skill-relationships.svg`: README overview rendered from the
   canonical embedded PlantUML
-- `catalog/retired-skills.tsv`: append-only retired-name tombstones with Git
-  evidence revisions
 - `catalog/agent-skill-repository-structures.md`: comparative PlantUML views of
   related skill repositories and their documented workflow handoffs
 - `catalog/tracks/*.md`: optional workflow compositions
 - `catalog/sources.md`: intellectual and repository provenance
-- `evals/`: deterministic routing cases and opt-in behavioral evaluation data
-- `docs/shared/`: canonical references copied into self-contained skills
-- `docs/ideas/`: candidate-direction documents, implementation rationale, and
-  historical iteration records
-- `scripts/validate_skills.sh`: catalog and collection validation
-- `src/sirius_skills/commands/sync_shared_references.py`: packaging helper
-- `src/sirius_skills/commands/manage_installed_skills.py`: host ownership,
-  Antigravity compatibility links, and retired-installation reconciliation
+- `tests/`: Bun test suite for skill validation and shared utilities
+- `docs/`: ADRs, ideas, execution records, and verification artifacts
+- `package.json`: Bun script entrypoints for validation, tests, and shared utilities
 
 ## Consolidation history
 

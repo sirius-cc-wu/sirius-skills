@@ -4,74 +4,53 @@ Default guidance for agents working in `sirius-skills`.
 
 ## Repository shape
 
-- `skills/`: independently deployable skills for repository workflow, reverse
-  engineering, iterative design, implementation, and evolution
-- `skill-sets/`: canonical installation profiles. `all.txt` lists every active
-  skill once. `workflow.txt` defines the default installation.
+- `skills/`: canonical, independently deployable skills (`skills/<name>/SKILL.md`),
+  discovered directly by directory
+- `scripts/`: skill validation (`validate_skills.ts`) and shared utilities for
+  both `thinker` and `thinker-fleet` (`worktree.ts`, `okf.ts`)
 - `catalog/`: skill boundaries, provenance, workflow tracks, and relationship
-  guidance. `retired-skills.tsv` is the append-only retirement ledger.
-- `docs/shared/`: canonical shared references copied into consuming skills
+  guidance
+- `tests/`: Bun unit and repository validation tests
 - `docs/ideas/`: candidate-direction documents and historical iteration
   records; these are not deployable skills
 - `.github/`: GitHub repository guidance
-- `scripts/` and `tests/`: tooling, evals, and repository verification
-- `agents/`: specialist agent personas (such as `fixer.md`) consumed by agent hosts
-- Top-level installation and usage documentation, including `README.md`,
-  `PROMPT_GUIDE.md`, and `justfile`
+- `package.json`: validation, test, and shared-script entrypoints
+- Top-level documentation: `README.md` and `PROMPT_GUIDE.md`
 
 ## Core rules
 
-### Keep the active catalog profile-driven
+### Keep `skills/` as the single source of truth
 
-Put every deployable skill in `skill-sets/all.txt` and the skill catalog. Add it
-to the smallest user-facing profiles that represent its responsibility. Profile
-membership expresses convenient composition. It does not define a mandatory
-lifecycle.
+`skills/<name>/SKILL.md` is the canonical source of truth and is discovered
+directly by directory. Do not maintain installation scripts, profile lists, or a
+retirement ledger in this repository. Consumer workflow repositories (`thinker`
+and `thinker-fleet`) own their own sync manifests and lockfiles and pull the
+skills they need from `skills/`.
 
-Keep `workflow` as the no-argument installation default. Keep
-`applying-uml-and-patterns` equivalent to `iterative-design` for compatibility.
+Keep every skill self-contained. Embed any reference files a skill needs inside
+`skills/<name>/references/` or `skills/<name>/assets/` rather than maintaining
+a separate copy script.
 
 Do not restore the retired Sirius spec-driven runtime, command catalog, or
 planning state model without a separate repository-level decision. Active
 iterative-design skills produce durable artifacts. They do not depend on that
 retired runtime.
 
-### Make skill retirement durable
+### Keep skills generic
 
-Keep a deprecated skill active until you retire it. Keep it in `skills/`,
-`skill-sets/all.txt`, the catalog, and every applicable profile until its
-replacement or migration guidance is available. To retire a skill, remove it
-from those active surfaces and append its name and a full Git evidence revision
-to `catalog/retired-skills.tsv`.
-
-Do not reuse or delete a retired name. Correct bad evidence explicitly. Do not
-erase the tombstone.
-
-Profile files are the source of truth for active installation membership.
-Host-local managed-skill state is only an ownership receipt written after a
-successful global installation. Do not treat it as another active profile.
-
-Global install and uninstall operations may automatically remove only installed
-names that appear in both the ownership state and the retirement ledger. Local
-cleanup may remove only links that still point into this checkout. Cleanup by
-historical name alone requires the explicit legacy migration command. Old
-generic names can collide with skills from another repository.
-
-### Keep installed skills generic
-
-Skills under `skills/` are installed into other repositories. Keep them free of
+Skills under `skills/` are synced into other repositories. Keep them free of
 company-specific and consumer-repository-specific trackers, naming rules, and
 domain logic. Put those rules in the consuming repository's nearest
 `AGENTS.md`. Do not create a parallel convention-file control plane.
 
 ### Keep documentation aligned
 
-When you change a skill or installation behavior:
+When you change a skill or repository tooling:
 
 - update the relevant `SKILL.md`;
 - update top-level documentation and examples that describe the behavior;
-- update `skill-sets/all.txt`, affected profiles, the catalog, and focused tests
-  when you add or retire a skill; and
+- update `catalog/` entries and focused tests when a skill changes boundary or
+  behavior; and
 - update the owning workflow track when a normal handoff or boundary changes.
 
 ### Treat identifiers as opaque
@@ -104,32 +83,28 @@ Before changing behavior, read the nearest `README.md`, `SKILL.md`, and nested
 folder should contain its required `SKILL.md` and only the scripts, references,
 or assets that the skill needs.
 
-Use `just install <target-project>` and `just uninstall <target-project>` for a
-project-local default workflow profile. Pass a profile name as the second
-argument for another collection. `just install-local` and
-`just uninstall-local` are explicit aliases with the same parameters. Use
-`just install-global` and `just uninstall-global` for global installation.
-`just install-packaged` and `just uninstall-packaged` are compatibility aliases
-for the global commands with the same profile parameter.
+Use `package.json` scripts via Bun:
 
-Profile files own installation and uninstallation membership. Do not add a
-parallel hard-coded managed-skill list. Use
-`just prune-retired-local <target-project>` for safe project-link cleanup. Use
-`just prune-retired` for ownership-verified global cleanup. Use
-`just prune-retired-legacy` only after reviewing reported unowned names on a
-computer whose Sirius installation predates host-local ownership state.
+- `bun run validate` — validates all discovered skills, specialist contracts,
+  catalogs, and embedded references
+- `bun run test` — runs the Bun test suite (`tests/`)
+- `bun run okf` — runs the shared OKF utility (`scripts/okf.ts`)
+- `bun run worktree` — runs the shared worktree utility (`scripts/worktree.ts`)
 
-Use `apply_patch` for file edits. Preserve unrelated work in a dirty tree. Use
-`rg` for searches. Run verification proportional to the changed behavior.
+Runtime and behavioral evaluation runs in `thinker` (interactive `/reflect` and
+Gate 1/2) and `thinker-fleet` (automated `agy` loops), feeding improvements back
+to `sirius-skills`.
+
+Preserve unrelated work in a dirty tree. Use `rg` for searches. Run
+verification proportional to the changed behavior.
 
 ## Checklist
 
 - Confirm that only the intended skill packages and files changed.
-- Keep `all.txt`, named profiles, the catalog, and discovered skill directories
-  consistent.
-- Add a retirement tombstone when removing a previously installable skill.
-  Keep active names disjoint from retired names.
-- Keep shared references and their packaged copies synchronized.
-- Preserve the default workflow profile and documented compatibility aliases.
-- Update documentation, tracks, and focused tests for install-catalog changes.
-- Run relevant validation and review the final diff before handoff.
+- Confirm every skill under `skills/` has valid frontmatter (`name` matching its
+  directory and a properly YAML-quoted `description` when it contains `: `).
+- Keep every skill self-contained (references inside `skills/<name>/`).
+- Update documentation, tracks, and focused tests when behavior or boundaries
+  change.
+- Run `bun run validate` and `bun run test`, and review the final diff before
+  handoff.

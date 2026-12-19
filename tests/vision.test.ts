@@ -8,15 +8,6 @@ function read(relPath: string): string {
   return fs.readFileSync(path.join(REPO_ROOT, relPath), "utf-8");
 }
 
-function profileNames(relPath: string): Set<string> {
-  const lines = read(relPath).split(/\r?\n/);
-  return new Set(
-    lines
-      .map((l) => l.trim())
-      .filter((l) => l.length > 0 && !l.startsWith("#"))
-  );
-}
-
 describe("vision", () => {
   test("vision skill preserves evidence and approval boundaries", () => {
     const skill = read("skills/vision/SKILL.md").replace(/\s+/g, " ");
@@ -43,12 +34,8 @@ describe("vision", () => {
   test("vision skill is active and routable", () => {
     const name = "vision";
 
-    expect(profileNames("skill-sets/all.txt").has(name)).toBe(true);
-    expect(profileNames("skill-sets/iterative-design.txt").has(name)).toBe(true);
-    expect(profileNames("skill-sets/applying-uml-and-patterns.txt").has(name)).toBe(true);
-    expect(profileNames("skill-sets/workflow.txt").has(name)).toBe(false);
-    expect(profileNames("skill-sets/reverse-engineering.txt").has(name)).toBe(false);
-
+    expect(fs.existsSync(path.join(REPO_ROOT, "skills/vision/SKILL.md"))).toBe(true);
+    expect(read("skills/vision/SKILL.md")).toMatch(/^name:\s*vision$/m);
     expect(read("catalog/skill-relationships.md")).toContain(name);
   });
 });
