@@ -16,11 +16,11 @@ Companion to `reflect`:
 
 ## 0. Resolve the target repository
 
-Because `agy` runs in `thinker` while working on another repository, **never assume CWD (`/home/ccwu/thinker`) is the target repository**:
+Because the workflow agent may run from its own orchestrator workspace while working on another repository, **never assume CWD is the target repository**:
 
-- Resolve `<TARGET_REPO_PATH>` explicitly from the operator's argument or current session context. If ambiguous, ask before mining history. Target `/home/ccwu/thinker` only when explicitly requested.
+- Resolve `<TARGET_REPO_PATH>` explicitly from the operator's argument or current session context. If ambiguous, ask before mining history. Target the orchestrator repository itself only when explicitly requested.
 - Scope every read-only inspection command explicitly to `<TARGET_REPO_PATH>` (`git -C <TARGET_REPO_PATH> ...`, `gh ... --repo <owner/repo>`, reading `<TARGET_REPO_PATH>/docs/verification/`, `<TARGET_REPO_PATH>/AGENTS.md`, and `<TARGET_REPO_PATH>/docs/ui/surface-map/`).
-- Provision Builder worktrees inside `<TARGET_REPO_PATH>`—never create target-repo worktrees inside `/home/ccwu/thinker`.
+- Provision Builder worktrees inside `<TARGET_REPO_PATH>`—never create target-repo worktrees inside the orchestrator repository.
 
 ## 1. Find the mistake classes
 
@@ -45,10 +45,10 @@ Evaluate each class strictly top-down—never stop at prose when a higher level 
 
 Present the ranked mistake classes to the operator first, then execute approved classes according to Thinker's boundaries (Thinker never edits target-project application code or runs target build loops directly):
 
-- **Level 1 (Architecture / new boundary)**: Route through **PB-1** (living architecture in `<TARGET_REPO_PATH>/docs/architecture/` + Gate 1) or **PB-9** (behavior-preserving structural refactor), dispatch a Builder in an isolated worktree of `<TARGET_REPO_PATH>`, and author a concise `accepted` ADR in `docs/decisions/` after implementation passes Gate 2.
+- **Level 1 (Architecture / new boundary)**: Route through an architectural design change (living architecture in `<TARGET_REPO_PATH>/docs/architecture/` + design review) or a behavior-preserving structural refactor, dispatch a Builder in an isolated worktree of `<TARGET_REPO_PATH>`, and author a concise `accepted` ADR in `docs/decisions/` after implementation passes Gate 2.
 - **Levels 2–3 (Types, lint/CI check, behavioral test, or runtime harness check)**:
   - For pure runtime harness drift (`docs/ui/surface-map/`, `scripts/verify-*`, `.agents/skills/verify-*`), route through **`maintain-verification-harness`**.
-  - Otherwise package **one scoped PB-3 Builder task per mistake class** (one atomic commit per class) in an isolated worktree of `<TARGET_REPO_PATH>` with these mandatory Builder acceptance criteria:
+  - Otherwise package **one scoped fix Builder task per mistake class** (one atomic commit per class) in an isolated worktree of `<TARGET_REPO_PATH>` with these mandatory Builder acceptance criteria:
     1. **Prove the check fails on a real past mistake** (reproduce against an earlier offending commit or minimal fixture showing the check/test/harness probe goes red before the fix and green on `HEAD`).
     2. **Same command locally and in CI** under fatal warning flags (`-D warnings`, `-Werror`, strict mode).
     3. **Bounded exceptions only**: any suppression goes on the offending line with a reason, an expiry date, and explicit human approval.
@@ -74,4 +74,4 @@ Maintain a compact table in `<TARGET_REPO_PATH>/AGENTS.md` (or `CLAUDE.md`) pair
 Start by naming `<TARGET_REPO_PATH>`, then for each discovered mistake class report:
 - **Class & Evidence**: concrete commits, reverts, PR comments, Gate 2 reports, or Gate 3 harness failures ($\ge 2$ occurrences).
 - **Level Picked (1–4)** and **why every higher level did not work**.
-- **Proposed Action**: exact PB-1/PB-3/PB-9 Builder brief (including the past-mistake proof target), `maintain-verification-harness` pass, or Level 4 doc update, awaiting operator approval.
+- **Proposed Action**: exact architectural, scoped-fix, or structural-refactor Builder brief (including the past-mistake proof target), `maintain-verification-harness` pass, or Level 4 doc update, awaiting operator approval.

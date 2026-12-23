@@ -247,35 +247,41 @@ for (const name of discovered) {
   }
 }
 
-// 10. Playbook- and model-agnostic coupling guardrails (new/cleaned skills cannot regress)
-const legacyPlaybookCoupledSkills = new Set([
-  "architecture-decision-records",
-  "cargo-worktree-hygiene",
-  "correct",
-  "how",
-  "reflect",
-  "spec-qualification",
-  "test-design",
-  "why",
-]);
-const legacyModelCoupledSkills = new Set([
-  "doubt-driven-development",
-  "how",
-  "reflect",
-  "why",
-]);
+// 10. Playbook-, model-, and host-path-agnostic coupling guardrails (zero legacy allowlist)
+function collectMarkdownFiles(dir: string): string[] {
+  const results: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectMarkdownFiles(fullPath));
+    } else if (entry.isFile() && entry.name.endsWith(".md")) {
+      results.push(fullPath);
+    }
+  }
+  return results.sort();
+}
+
 const playbookRefPattern = /\b(PB-\d+|Playbook\s+\d+)\b/;
 const modelRefPattern =
   /\b(gemini-[0-9a-z-]+|claude-(opus|sonnet|haiku)-[0-9a-z-]+|gpt-[0-9][0-9a-z.-]*)\b|config\/thinker/;
+const personalHomePathPattern = /\/home\/(?!user\/)[a-zA-Z0-9._-]+\//;
+const hostRunnerPattern = /\bgoldfish-runner\.ts\b/;
 
 for (const name of discovered) {
-  const skillFile = join(skillsDir, name, "SKILL.md");
-  const content = readFileSync(skillFile, "utf-8");
-  if (name !== "tech-lead" && !legacyPlaybookCoupledSkills.has(name) && playbookRefPattern.test(content)) {
-    fail(`playbook coupling forbidden outside skills/tech-lead/: ${skillFile}`);
-  }
-  if (!legacyModelCoupledSkills.has(name) && modelRefPattern.test(content)) {
-    fail(`hardcoded model or thinker config path forbidden in ${skillFile}`);
+  for (const mdFile of collectMarkdownFiles(join(skillsDir, name))) {
+    const content = readFileSync(mdFile, "utf-8");
+    if (name !== "tech-lead" && playbookRefPattern.test(content)) {
+      fail(`playbook coupling forbidden outside skills/tech-lead/: ${mdFile}`);
+    }
+    if (modelRefPattern.test(content)) {
+      fail(`hardcoded model or thinker config path forbidden in ${mdFile}`);
+    }
+    if (personalHomePathPattern.test(content)) {
+      fail(`personal home path forbidden in ${mdFile}`);
+    }
+    if (name !== "tech-lead" && hostRunnerPattern.test(content)) {
+      fail(`host runner path forbidden outside skills/tech-lead/: ${mdFile}`);
+    }
   }
 }
 

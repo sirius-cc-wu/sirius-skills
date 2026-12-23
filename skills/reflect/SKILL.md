@@ -26,9 +26,9 @@ If the transcript path is unavailable, build a tight factual digest of the sessi
 
 ## 2. Spawn three reviewers in parallel
 
-Launch all three lenses concurrently in isolated, zero-context ("goldfish") processes using the configured Reviewer model from `~/.config/thinker/config.yaml` (`gemini-4-neon-<budget>` in `gemini` mode; `claude-opus-5-5-<min(budget, high)>` in `claude` mode). When available, you may run the Divergent lens on the opposite quota family for broader blind-spot coverage.
+Launch all three lenses concurrently in isolated, zero-context ("goldfish") processes using the host workflow's configured read-only Reviewer runtime. When multiple model families are available, you may run the Divergent lens on a different model family for broader blind-spot coverage.
 
-Write each filled prompt template (substituting `<TRANSCRIPT_PATH>`, `<TRANSCRIPT_FULL_PATH>`, `<TARGET_REPO_PATH>`, or `<DIGEST_IF_PATH_UNAVAILABLE>` where marked) to scratch files under `<appDataDir>/brain/<conversation-id>/scratch/reflect/<lens>-prompt.md`—never interpolate raw transcript text into double-quoted shell strings—and invoke read-only Goldfish runners (`agy --sandbox --dangerously-skip-permissions --model <reviewer>-<budget> --print "Read and execute <prompt-path>."`), writing each lens's report to `<scratch>/reflect/<lens>-out.md`.
+Write each filled prompt template (substituting `<TRANSCRIPT_PATH>`, `<TRANSCRIPT_FULL_PATH>`, `<TARGET_REPO_PATH>`, or `<DIGEST_IF_PATH_UNAVAILABLE>` where marked) to scratch files under `<appDataDir>/brain/<conversation-id>/scratch/reflect/<lens>-prompt.md`—never interpolate raw transcript text into double-quoted shell strings—and invoke the host workflow's sandboxed read-only runner (passing the prompt file path rather than raw text), writing each lens's report to `<scratch>/reflect/<lens>-out.md`.
 
 | Lens | Focus | Prompt template |
 |---|---|---|
@@ -54,7 +54,7 @@ The Synthesizer:
 Move any `Accepted` item that architecture, types, a lint rule, script, metadata flag, or runtime check would enforce more reliably to `Backlog`. *If the fix is structural, only use the structural fix—prose is the symptom.*
 - Target-repo code, types, lint, CI, or behavioral tests → `Backlog` → **`/correct <TARGET_REPO_PATH>`**.
 - Target-repo runtime verification harness drift (`docs/ui/surface-map/`, `scripts/verify-*`, `.agents/skills/verify-*`) → route to **`maintain-verification-harness`** (or explicit target harness task).
-- Thinker tooling (`scripts/goldfish-runner.ts`, `scripts/okf.ts`, etc.) → Thinker tooling `Backlog`.
+- Orchestrator tooling (reviewer runners, catalog/validation scripts, etc.) → Orchestrator tooling `Backlog`.
 
 ## 5. Apply (Human Approval & Cross-Repo Ownership Gate)
 
@@ -66,7 +66,7 @@ Present the Synthesizer's full `Accepted` / `Rejected` / `Backlog` output and **
 - **Target repo harness & Zero Repo Pollution (ADR-003)**:
   - Keep generic cross-project rules in `thinker` / `sirius-skills`, and keep repo-specific gotchas, runtime recipes, and steering in `<TARGET_REPO_PATH>`—never leak target-repo trivia into shared skills, and never create Thinker-only config files (e.g., `.thinker.yaml`) in `<TARGET_REPO_PATH>`.
   - Target-owned docs (`<target>/AGENTS.md`, `<target>/CODING_STANDARDS.md`, `<target>/docs/ui/surface-map/`, `<target>/.agents/skills/*/SKILL.md`): edit directly only after operator approval.
-  - Target executable harness scripts (`<target>/scripts/verify-*`) or repo guardrails: route through **`maintain-verification-harness`** or a scoped Builder worktree (**`/correct <TARGET_REPO_PATH>`** → PB-3)—Thinker does not directly mutate target application/build code.
+  - Target executable harness scripts (`<target>/scripts/verify-*`) or repo guardrails: route through **`maintain-verification-harness`** or a scoped Builder worktree (**`/correct <TARGET_REPO_PATH>`** via a scoped fix worktree)—Thinker does not directly mutate target application/build code.
 - Never commit or push automatically without explicit operator approval.
 
 Follow each approved row's Routing:

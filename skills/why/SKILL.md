@@ -29,7 +29,7 @@ Companion to the `how` skill:
 - Before authoring Architecture Decision Records (ADRs) in `docs/decisions/` that alter established invariants.
 - When investigating regressions, surprising constants, rate limits, or retry thresholds.
 - When evaluating whether defensive code (null checks, timeouts, fallback branches) is still required or reflects a past incident.
-- When running an exploratory spike in Playbook 6 (`PB-6: Investigation Spike`).
+- When running an exploratory spike during an exploratory investigation spike.
 
 ### When NOT to Use
 
@@ -48,7 +48,7 @@ This skill coordinates parallel source investigators with an authoritative epist
   - Runtime: Antigravity read-only subagent (`invoke_subagent` with `TypeName: "research"`, `Role: "Archaeology Investigator"`, omitting `Model`) or `agy` read-only runner.
 - **Synthesizer (Epistemic Synthesis & Spot-Checking)**:
   - High-rigor frontier model specialized in historical analysis, epistemic calibration, and citation spot-checking.
-  - Runtime: Reviewer model derived from `mode` and `budget` in `~/.config/thinker/config.yaml` (default: **`gemini-4-neon-<budget>`** via `agy`; fallback: **`claude-opus-5-5-<min(budget, high)>`** in `claude` mode).
+  - Runtime: The host workflow's configured read-only Reviewer/Synthesizer runtime (isolated zero-context process when supported; do not hardcode a model family).
 
 ---
 
@@ -114,7 +114,7 @@ Spawn parallel investigators (one per available evidence category):
 
 ### Step 4. Synthesize with Epistemic Discipline
 
-Invoke the synthesizer (Reviewer model via `agy` — `gemini-4-neon-<budget>` in `gemini` mode, `claude-opus-5-5-<min(budget, high)>` in `claude` mode) with all gathered findings and `references/synthesizer-prompt.md`.
+Invoke the synthesizer using the host workflow's configured Reviewer runtime with all gathered findings and `references/synthesizer-prompt.md`.
 
 The synthesizer enforces the **Epistemics Framework (`references/epistemics.md`)**:
 - **Confidence Calibration**: Every claim is assigned to one of the 5 tiers:

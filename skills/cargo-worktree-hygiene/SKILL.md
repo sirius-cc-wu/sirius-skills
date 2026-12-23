@@ -7,7 +7,7 @@ description: Manages compilation concurrency, per-worktree target isolation, and
 
 ## Overview
 
-When running autonomous agents in parallel across multiple git worktrees (e.g., during Playbook 4: Fleet Batch or multi-slice pipelines), compiling Rust crates naively leads to two critical system failure modes:
+When running autonomous agents in parallel across multiple git worktrees (e.g., during fleet batch runs or multi-slice pipelines), compiling Rust crates naively leads to two critical system failure modes:
 1. **CPU Thrashing & Starvation**: By default, `cargo` and `rustc` saturate all available CPU threads (`nproc`). When 3 or 4 builders run tests concurrently, 24–32 compilation threads compete aggressively for 8 physical cores, causing extreme scheduling latency, WebSocket timeouts, and build slowdowns.
 2. **Disk Starvation (Storage Explosion)**: A full Cargo debug build target directory frequently consumes 7–12 GB. Four independent worktrees will consume 30–50 GB, quickly filling developer and CI disks and causing hard filesystem write failures. This skill controls disk use with the disk guard, the `hygiene` size report, `cargo sweep`, and worktree pruning.
 

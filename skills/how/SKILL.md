@@ -19,7 +19,7 @@ Companion to the `why` skill:
 
 - When onboarding onto an unfamiliar subsystem or crate.
 - When answering structural questions: *"Where should this feature live?"*, *"Which crate owns this responsibility?"*, *"Is this the right layer?"*.
-- Before proposing an architectural change, new contracts, or refactoring in Playbook 6 (`PB-6: Investigation Spike`).
+- Before proposing an architectural change, new contracts, or refactoring during an exploratory investigation spike.
 - When a teammate or operator asks for a high-level runtime walkthrough with Mermaid diagrams.
 
 ### When NOT to Use
@@ -39,7 +39,7 @@ This skill leverages a dual-role pattern balancing high-speed parallel explorati
   - Runtime: Antigravity read-only subagent (`invoke_subagent` with `TypeName: "research"`, `Role: "Subsystem Explorer"`, omitting `Model`) or `agy` read-only runner.
 - **Explainer / Synthesizer (Synthesis & Diagramming)**:
   - High-rigor frontier model specialized in architectural synthesis.
-  - Runtime: Reviewer model derived from `mode` and `budget` in `~/.config/thinker/config.yaml` (default: **`gemini-4-neon-<budget>`** via `agy`; fallback: **`claude-opus-5-5-<min(budget, high)>`** in `claude` mode).
+  - Runtime: The host workflow's configured read-only Reviewer/Synthesizer runtime (isolated zero-context process when supported; do not hardcode a model family).
 
 ---
 
@@ -79,7 +79,7 @@ Run a single exploration and explanation pass using the synthesizer runner:
 
 ### Step 3. Synthesize (Complex Questions)
 
-Once all explorer subagents return, invoke the synthesizer (Reviewer model via `agy` — `gemini-4-neon-<budget>` in `gemini` mode, `claude-opus-5-5-<min(budget, high)>` in `claude` mode):
+Once all explorer subagents return, invoke the synthesizer using the host workflow's configured Reviewer runtime:
 - Inject all explorer findings into `references/explainer-prompt.md`.
 - Reconcile overlapping areas, verify key files directly, and generate structured Mermaid flow/sequence diagrams.
 
@@ -92,7 +92,7 @@ Present the synthesized walkthrough to the operator:
 - **Where Things Live**: Clear directory/file map.
 - **Gotchas**: Non-obvious behaviors, edge cases, and historical traps.
 
-If executed as part of an architecture spike (PB-6), optionally record the artifact in `docs/architecture/investigations/<topic>.md`.
+If executed as part of an architecture investigation spike, optionally record the artifact in `docs/architecture/investigations/<topic>.md`.
 
 ---
 
