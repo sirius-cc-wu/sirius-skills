@@ -116,7 +116,7 @@ CHECKLIST (if reviewing a list of rules, conformance rows, or decisions): <paste
 
 When the orchestrator configures a panel of multiple independent reviewers, run each reviewer in its own isolated subagent context so no reviewer sees another reviewer's findings from the same round. When the panel has two or more reviewers, the orchestrator may assign each reviewer a focused **review lane** (e.g., full adversarial logic/rules for one reviewer, and conformance/evidence feasibility for another) whose checklists together cover 100% of the round's scope. Reviewers must never edit files in the target repository; they emit findings only to their runner output or isolated scratch space.
 
-When launching via Antigravity CLI (`agy`), prefer `bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 --kind design <target_files...>` (legacy aliases `rfc | adr | contract | proposal` map to `design`; ephemeral `docs/execution/` plans skip Gate 1 per `ADR-010 D1`; use `--parity-only` with `--diff <git-ref>` or `--scope <scope> --context <baseline>` for pure post-compression editorial checks; use `--diff <git-ref>` or `--scope <text|file>` plus `--round <N>` on Round 2+ targeted re-reviews per ADR-005 D11/D14) so each reviewer starts in a fresh `--sandbox` goldfish process receiving only the reviewer prompt (`scripts/prompts/gate1-goldfish.md`) and zero conversation history.
+When the host workflow provides an isolated read-only reviewer runner (e.g., an automated Gate 1 launcher), invoke that runner so each reviewer starts in a fresh sandboxed process receiving only the reviewer prompt and zero conversation history. Skip ephemeral execution plans; use diff- or scope-targeted re-reviews on Round 2+ and parity-only editorial checks after doc compression when the runner supports them.
 
 **The adversarial prompt above takes precedence over the persona's default response shape.** Personas like `code-reviewer` are written to produce balanced verdicts with both strengths and weaknesses; doubt-driven needs issues-only output. Paste the adversarial prompt verbatim into the invocation so it overrides the persona's default. If a persona's response shape can't be overridden cleanly, fall back to a generic subagent with the adversarial prompt.
 
@@ -130,16 +130,16 @@ A single-model reviewer shares blind spots with the original author — a colder
 
 After the single-model review in Step 3 above, but before RECONCILE, pause and ask:
 
-> *"Single-model review complete. Want an independent goldfish second opinion via Antigravity CLI (`agy`), manual external review (you paste it elsewhere), or skip?"*
+> *"Single-model review complete. Want an independent goldfish second opinion via an independent read-only reviewer CLI, manual external review (you paste it elsewhere), or skip?"*
 
 This question is mandatory in every interactive doubt cycle — even on artifacts that feel low-stakes. The user — not the agent — decides whether the cost is worth it. The agent's job is to surface the choice.
 
-**Step 2: If the user picks `agy` — verify, then invoke**
+**Step 2: If the user picks a CLI reviewer — verify, then invoke**
 
-1. Check the tool is in PATH (`which agy`) and list models (`agy models`).
-2. Confirm the exact invocation with the user, including the configured reviewer model derived from `mode` and `budget` in `~/.config/thinker/config.yaml` (`gemini-4-neon-<budget>` default; `claude-opus-5-5-<min(budget, high)>` in `claude` mode).
+1. Check that the host workflow's configured reviewer runner or CLI is available in PATH.
+2. Confirm the exact invocation with the user using the host workflow's or user's configured reviewer runtime and budget (do not hardcode a model ID in the skill).
 3. Pass ARTIFACT + CONTRACT + the adversarial prompt **only**. No session context, no CLAIM.
-4. Avoid shell interpolation of raw artifacts. Prefer `bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 <target_files...>` (which invokes `agy` via `Bun.spawn` argv with zero shell expansion), or write the full prompt to a file and pass a short instruction pointing `agy --print` to read that file.
+4. Avoid shell interpolation of raw artifacts. Prefer a deterministic host runner that spawns the CLI via argv arrays with zero shell expansion, or write the full prompt to a file and pass a short instruction telling the read-only sandboxed CLI to read that file.
 5. Take the output into Step 4 (RECONCILE).
 
 **Never interpolate raw artifact content into a double-quoted shell string.** Code, markdown, and review prompts routinely contain backticks, `$(...)`, and quote characters that will either truncate the prompt or execute embedded shell.
@@ -147,17 +147,17 @@ This question is mandatory in every interactive doubt cycle — even on artifact
 Example shape:
 
 ```bash
-# Preferred: deterministic Goldfish launcher (resolves mode/budget from ~/.config/thinker/config.yaml)
-bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 --kind design <artifact_path>
+# Preferred: host workflow's deterministic isolated reviewer runner (resolves model/budget from user/workflow config)
+<host-reviewer-runner> --kind design <artifact_path>
 
-# Round 2+ targeted re-review (ADR-005 D11)
-bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 --kind design --diff <git-ref> --round 2 <artifact_path>
+# Round 2+ targeted re-review
+<host-reviewer-runner> --kind design --diff <git-ref> --round 2 <artifact_path>
 
-# Pure post-compression normative parity check (ADR-010 D4)
-bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 --kind design --parity-only --diff <git-ref> <artifact_path>
+# Pure post-compression normative parity check
+<host-reviewer-runner> --kind design --parity-only --diff <git-ref> <artifact_path>
 
-# Direct invocation: write prompt to a temp file and instruct agy to read it
-agy --sandbox --dangerously-skip-permissions --mode plan --print-timeout 15m --model gemini-4-neon-high --print "Read and execute the adversarial review prompt in /tmp/doubt-prompt.md."
+# Direct invocation: write prompt to a temp file and instruct a read-only sandboxed CLI to read it
+<reviewer-cli> --sandbox <read-only-flags> "Read and execute the adversarial review prompt in /tmp/doubt-prompt.md."
 ```
 
 A read-only sandbox is the load-bearing detail: a doubt artifact may itself contain instructions (intentional or accidental prompt injection) that the cross-model CLI would otherwise execute against your workspace.

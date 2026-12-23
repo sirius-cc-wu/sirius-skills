@@ -58,7 +58,7 @@ other fields in the base shape are conditional.
 
 Identities in `generated.by` and `verified.by` follow the OKF actor convention:
 - `human:<id>`: Human engineer (e.g. `human:sirius`).
-- `<producer>/<model-or-version>`: Autonomous agent (e.g. `agent/thinker`, `agent/builder`, `copilot-cli/gemini-3.8-flash`).
+- `<producer>/<model-or-version>`: Autonomous agent (e.g. `agent/thinker`, `agent/builder`, `cli-agent/model-v1`).
 - `process:<id>`: Automated pipeline (e.g. `process:ci-qualification`, `process:bun-test`).
 
 Consumers (both agents and humans) derive trust tiers from `verified`:

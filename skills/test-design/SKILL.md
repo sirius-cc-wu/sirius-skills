@@ -20,7 +20,7 @@ Raw test-to-production line ratio is **not** a quota or defect by itself—state
 - **Stage 4 Execution Planning**: Defining shared test fixture boundaries before dispatching a Builder to write many protocol or state-machine tests.
 - **Builder TDD Implementation**: Adding new unit or integration tests without copy-pasting existing 50+ line test blocks or adding tautological constant checks.
 - **Gate 2 Code Qualification**: Evaluating whether a large test diff stems from genuine rule coverage or unfactored boilerplate.
-- **Behavior-Preserving Test Suite Cleanup (PB-9)**: Refactoring an overgrown test file into shared drivers, builders, and focused submodules.
+- **Behavior-Preserving Test Suite Cleanup**: Refactoring an overgrown test file into shared drivers, builders, and focused submodules.
 
 ### When NOT to Use / Related Owners
 

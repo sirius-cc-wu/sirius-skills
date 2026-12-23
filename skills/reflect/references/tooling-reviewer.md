@@ -16,7 +16,7 @@ Read the active transcript at `<TRANSCRIPT_PATH>` (and `<TRANSCRIPT_FULL_PATH>` 
 Target repository path for this session: `<TARGET_REPO_PATH>` (or `none` if the session worked only on `thinker`).
 
 Scan for:
-- Tool invocations, CLI flags, and runner quirks (`agy`, `goldfish-runner.ts`, `worktree.ts`, `sync_skills.ts`, `okf.ts`) the agent had to discover
+- Tool invocations, CLI flags, and runner quirks (reviewer runners, worktree helpers, skill-sync scripts, catalog/validation scripts) the agent had to discover
 - Target-repo verification harness gaps (stale `docs/ui/surface-map/` selectors/recipes, broken or missing `scripts/verify-*` commands, missing runtime log capture)
 - Library / framework / build-tool quirks (config precedence, lockfiles, env vars, fatal warning flags)
 - Non-obvious repository or artifact layout conventions
