@@ -43,6 +43,16 @@ company-specific and consumer-repository-specific trackers, naming rules, and
 domain logic. Put those rules in the consuming repository's nearest
 `AGENTS.md`. Do not create a parallel convention-file control plane.
 
+Keep individual skills playbook-agnostic. Only `skills/tech-lead/` may reference
+numbered playbooks (`PB-1`–`PB-10`, `Playbook 1`–`Playbook 10`), because
+different consumers may compose the same skills into their own workflows.
+
+Keep skills model- and runtime-agnostic. Do not hardcode specific model IDs
+(`gemini-*`, `claude-*`, `gpt-*`), runner CLI flags, or consumer-specific
+config paths (`~/.config/thinker/config.yaml`) inside `skills/`. Concrete model
+and runner bindings belong in the consuming workflow repository or user
+configuration.
+
 ### Keep documentation aligned
 
 When you change a skill or repository tooling:

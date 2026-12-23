@@ -247,4 +247,36 @@ for (const name of discovered) {
   }
 }
 
+// 10. Playbook- and model-agnostic coupling guardrails (new/cleaned skills cannot regress)
+const legacyPlaybookCoupledSkills = new Set([
+  "architecture-decision-records",
+  "cargo-worktree-hygiene",
+  "correct",
+  "how",
+  "reflect",
+  "spec-qualification",
+  "test-design",
+  "why",
+]);
+const legacyModelCoupledSkills = new Set([
+  "doubt-driven-development",
+  "how",
+  "reflect",
+  "why",
+]);
+const playbookRefPattern = /\b(PB-\d+|Playbook\s+\d+)\b/;
+const modelRefPattern =
+  /\b(gemini-[0-9a-z-]+|claude-(opus|sonnet|haiku)-[0-9a-z-]+|gpt-[0-9][0-9a-z.-]*)\b|config\/thinker/;
+
+for (const name of discovered) {
+  const skillFile = join(skillsDir, name, "SKILL.md");
+  const content = readFileSync(skillFile, "utf-8");
+  if (name !== "tech-lead" && !legacyPlaybookCoupledSkills.has(name) && playbookRefPattern.test(content)) {
+    fail(`playbook coupling forbidden outside skills/tech-lead/: ${skillFile}`);
+  }
+  if (!legacyModelCoupledSkills.has(name) && modelRefPattern.test(content)) {
+    fail(`hardcoded model or thinker config path forbidden in ${skillFile}`);
+  }
+}
+
 console.log(`Validated ${discovered.length} skills.`);

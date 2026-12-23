@@ -9,14 +9,16 @@ Open a checklist with one entry per phase (**Frame**, **Fan out**, **Cross-judge
 
 ## When to Use
 
-- Between **Playbook 6 (Investigation Spike)** and **Playbook 1 (Architectural)** when 2+ genuinely distinct architectural approaches exist (e.g., upstream `[patch.crates-io]` vs. repo-local lifecycle hook) and locking in the wrong shape would be costly.
+- After investigation or requirements discovery, when 2+ genuinely distinct architectural approaches exist (e.g., upstream `[patch.crates-io]` vs. repo-local lifecycle hook) and locking in the wrong shape would be costly.
 - When a non-trivial spec, API boundary, or refactor would benefit from independent zero-context ("goldfish") proposals rather than anchoring on the first idea.
+- Before drafting an architecture blueprint whenever a design hits a high-leverage trigger: (1) irreversible persisted, wire, or ABI format; (2) 2+ competing architectural shapes remain open; (3) 3+ crates/layers touched together; or (4) safety-critical, hardware, or concurrency lifecycle.
 
-## Model & Runtime Integration (`~/.config/thinker/config.yaml`)
+## Model & Runtime Independence
 
-- **Candidates & Cross-Judge**: Run via `agy` using the Reviewer model derived from `mode` and `budget` in `~/.config/thinker/config.yaml` (`gemini-4-neon-<budget>` in `gemini` mode; `claude-opus-5-5-<min(budget, high)>` in `claude` mode).
-- **Zero-Context ("Goldfish") Isolation**: Each candidate runs in its own `agy` process and never reads another candidate's output.
-- **Cross-Judge Independence**: The Phase C judge reads only the rubric and the candidate outputs (by path label), never the parent coordinator's preference. When available, prefer a judge from the opposite quota family (`claude-opus-5-5-high` when candidates use `gemini-4-neon-high`, or vice versa).
+- **Model & Runner Binding**: Concrete candidate models, CLI runners, reasoning budgets, and read-only sandbox flags come from the consuming workflow or user configuration — never hardcode model IDs or vendor-specific CLI commands in this skill.
+- **Open-Ended Design Arenas (Default — Multi-Family Phase B Fan Out)**: Spawn 1 isolated, read-only, zero-context ("goldfish") candidate per configured model family in parallel across independent runners/quota pools (degrading cleanly to the available families if fewer are configured).
+- **Fixed-Option Comparisons (Pre-Assigned Option A vs. Option B)**: May run on a single configured model when structural divergence is explicitly assigned by the coordinator.
+- **Cross-Judge Independence**: Each candidate writes only to external scratch (or an isolated worktree for code arenas) and never reads another candidate's output. The Phase C judge runs read-only, reads only the rubric and anonymous candidate paths (`Candidate A`, `Candidate B`, …), never sees the coordinator's preference, and should use a different model family than the leading candidate when available.
 
 ---
 
@@ -24,11 +26,11 @@ Open a checklist with one entry per phase (**Frame**, **Fan out**, **Cross-judge
 
 1. **State the target artifact** each candidate is producing (design proposal, module boundary, ADR draft, or prototype).
 2. **Derive the rubric**: 3–6 concrete, gradeable criteria for what success looks like on *this* task (e.g., *failure-mode safety*, *diff/maintenance footprint*, *CI/build impact*, *testability*). Candidates see only the task and grounding—not the rubric weights—unless specific constraints are part of the problem statement.
-3. **Assign isolated outputs**: Give each candidate its own external output location (`<appDataDir>/brain/<conversation-id>/scratch/arena/<slug>/candidate-<n>.md` or `$TMPDIR/arena/<slug>/candidate-<n>.md` for design arenas, never inside the target repository; or an isolated worktree via `bun scripts/worktree.ts create` for code arenas).
+3. **Assign isolated outputs**: Give each candidate its own external output location (`<appDataDir>/brain/<conversation-id>/scratch/arena/<slug>/candidate-<n>.md` or `$TMPDIR/arena/<slug>/candidate-<n>.md` for design arenas, never inside the target repository; or an isolated git worktree for code arenas).
 
 ## Phase B: Fan Out
 
-Launch all $N$ candidates in parallel (`agy --model <model> --dangerously-skip-permissions -p "..."`), each receiving:
+Launch all $N$ candidates in parallel (using the configured multi-family runners for open-ended arenas, or a single configured model for fixed-option comparisons), each receiving:
 - The exact problem statement and shared grounding paths (e.g., investigation report, target source files, CI config).
 - Its assigned design direction (if comparing explicit options) or open prompt (if exploring divergent solutions).
 - Instructions to write its proposal to its isolated output path and include a brief rationale noting alternatives considered and rejected.
@@ -37,7 +39,7 @@ If a candidate produces no output, proceed with $N-1$ and note the dropout.
 
 ## Phase C: Cross-Judge
 
-Once all Phase B candidates complete, launch one read-only judge (`agy`) with:
+Once all Phase B candidates complete, launch one independent read-only judge (preferring a different model family than the leading candidate) with:
 - The Phase A rubric.
 - The candidate output paths (labeled `Candidate A`, `Candidate B`, ...).
 - Instructions to score each candidate criterion-by-criterion against the rubric, cite concrete risks/strengths from each file, and recommend a base with rationale.
@@ -60,11 +62,11 @@ Walk each losing candidate once more for 1–2 concrete ideas worth porting into
 ## Phase F: Verify & Hand Off
 
 - Verify the synthesized design against the rubric and repo invariants (zero-warning builds, Pure Production API, CI compatibility).
-- For **Playbook 1 / Playbook 2**: Record the chosen architecture in `docs/architecture/` (and `docs/proposals/` when an RFC is needed), run **Gate 1 (`bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 --kind design <target_files...>`)**, and then author the per-slice `docs/execution/<slice>.md` brief (local pre-flight only, zero Gate 1) before dispatching a Builder; author the concise `accepted` ADR in `docs/decisions/` after implementation passes Gate 2.
+- Record the chosen architecture in `docs/architecture/` (and `docs/proposals/` when an RFC is needed) and hand it off to your project's design review, implementation, and ADR workflow.
 
 ## Outputs
 
 Present a concise synthesis summary containing:
 - The rubric scores and chosen base (plus the Cross-Judge verdict).
 - Each graft ported from losing candidates (and what was rejected and why).
-- Recommended next Playbook step (e.g., PB-1 Architecture + Gate 1, then ephemeral Execution Plan + Builder, followed by a post-Gate 2 ADR).
+- Recommended next step (e.g., record the synthesized architecture and hand off to design review or implementation).
