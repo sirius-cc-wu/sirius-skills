@@ -47,8 +47,8 @@ This skill leverages a dual-role pattern balancing high-speed parallel explorati
 
 ```mermaid
 flowchart TD
-    Q["1. Assess Complexity (Simple vs Complex)"] -->|Simple (Single module / function)| Direct["Step 2b. Direct Explain Pass (Reviewer model)"]
-    Q -->|Complex (Subsystem / Cross-crate flow)| Parallel["Step 2a. Parallel Decompose (2–4 Angles)"]
+    Q["1. Assess Complexity (Simple vs Complex)"] -->|"Simple (Single module / function)"| Direct["Step 2b. Direct Explain Pass (Reviewer model)"]
+    Q -->|"Complex (Subsystem / Cross-crate flow)"| Parallel["Step 2a. Parallel Decompose (2–4 Angles)"]
     Parallel --> Exp["Spawn Parallel Explorers (research subagent / agy)"]
     Exp --> Synth["Step 3. Synthesize and Diagram (Mermaid via Reviewer model)"]
     Direct --> Present["Step 4. Present / Record Architecture Note"]

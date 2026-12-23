@@ -6,7 +6,7 @@ When documenting Rust subsystems in `docs/architecture/`, Rust's type system oft
 
 | Tier | What to Include | Rationale | Policy |
 | :--- | :--- | :--- | :--- |
-| **1. Public Port Traits & Boundary Types** | `pub trait` seams (`#[async_trait]`, `Send + Sync + 'static`, `Result<T, E>`), public request/response/error boundary types | Public contracts are small, change rarely, and signature bounds cannot be captured unambiguously in prose | **Always include** |
+| **1. Public Port Traits & Boundary Types** | `pub trait` seams (`#[async_trait]`, `Send + Sync + 'static`, `Result<T, E>`) **only** for multi-implementation polymorphism or I/O/test-isolation boundaries, plus free pure functions and public request/response/error boundary types | Public contracts are small, change rarely, and signature bounds cannot be captured unambiguously in prose; keeping pure domain logic as free functions prevents single-impl stateless trait bloat | **Always include** |
 | **2. Body-Less Type & Protocol Skeletons (~15–40 lines)** | Consuming typestate transitions (`self -> Result<NextState, Finalize>`), actor message enums, typed handle signatures, RAII guard / `Drop` contracts | Expresses compile-time state machines, channel topology (`mpsc` vs `oneshot`), and teardown guarantees directly | **Include selectively** (signatures & variants only) |
 | **3. Verbatim `impl` Bodies & Private Dumps** | Full method implementations, `match` arms, loops, `#[derive(...)]` noise, or non-invariant private struct fields | High drift cost on internal refactors; duplicates `src/` and clutters design reviews | **Never include** (use tables or diagrams instead) |
 
@@ -64,5 +64,6 @@ Express the control flow and branching rules of `handle_routing_activation` in a
 ## Verification Checklist
 
 - [ ] Every public port trait and boundary type used across crates/modules shows its exact signature bounds (`Send`, `Sync`, `async`, `Result`).
+- [ ] `pub trait` ports are reserved for genuine polymorphism or I/O/test-isolation boundaries; pure domain logic uses free functions and data types rather than single-impl stateless traits.
 - [ ] Any internal Rust block is body-less (~15–40 lines) and included only because Rust types/ownership/channels encode an architectural invariant.
 - [ ] Zero verbatim `impl` method bodies or non-invariant private field dumps appear in `docs/architecture/`.
