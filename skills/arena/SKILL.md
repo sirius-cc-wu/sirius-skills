@@ -11,12 +11,16 @@ Open a checklist with one entry per phase (**Frame**, **Fan out**, **Cross-judge
 
 - Between **Playbook 6 (Investigation Spike)** and **Playbook 1 (Architectural)** when 2+ genuinely distinct architectural approaches exist (e.g., upstream `[patch.crates-io]` vs. repo-local lifecycle hook) and locking in the wrong shape would be costly.
 - When a non-trivial spec, API boundary, or refactor would benefit from independent zero-context ("goldfish") proposals rather than anchoring on the first idea.
+- Autonomously during **PB-1 Step 4 (Living Architecture)** before drafting `docs/architecture/<subsystem>.md` whenever a design hits an objective trigger: (1) irreversible persisted, wire, or ABI format; (2) 2+ competing architectural shapes remain open after PB-6 or Step 2 requirements; (3) 3+ crates/layers touched together; or (4) safety-critical, hardware, or concurrency lifecycle.
 
 ## Model & Runtime Integration (`~/.config/thinker/config.yaml`)
 
-- **Candidates & Cross-Judge**: Run via `agy` using the Reviewer model derived from `mode` and `budget` in `~/.config/thinker/config.yaml` (`gemini-4-neon-<budget>` in `gemini` mode; `claude-opus-5-5-<min(budget, high)>` in `claude` mode).
-- **Zero-Context ("Goldfish") Isolation**: Each candidate runs in its own `agy` process and never reads another candidate's output.
-- **Cross-Judge Independence**: The Phase C judge reads only the rubric and the candidate outputs (by path label), never the parent coordinator's preference. When available, prefer a judge from the opposite quota family (`claude-opus-5-5-high` when candidates use `gemini-4-neon-high`, or vice versa).
+- **Open-Ended Design Arenas (Default — 3-Family Phase B Fan Out)**: Spawn 1 isolated read-only candidate per model family in parallel across independent CLIs and quota pools (degrading cleanly if a CLI is unavailable):
+  - **Candidate A (`agy`)**: `agy --sandbox --mode plan --dangerously-skip-permissions --model gemini-4-neon-<budget> --print "..."` (Google Gemini quota)
+  - **Candidate B (`claude`)**: `claude -p --model opus --effort high --permission-mode plan --no-session-persistence --disable-slash-commands` (Opus 5.6; Anthropic quota)
+  - **Candidate C (`codex`)**: `codex exec -m gpt-6.2-sol --effort high --sandbox read-only --ephemeral --web-search disabled --no-read-memories -C <cwd> -o <out>` (explicit `--effort high` since default is `low`; never pass `--add-dir` as it grants write access; OpenAI quota; use `gpt-6.3-astra` only as explicit opt-in override for irreversible/safety-critical forks)
+- **Fixed-Option Comparisons (Pre-Assigned Option A vs. Option B)**: May run single-CLI via `agy` using the Reviewer model from `~/.config/thinker/config.yaml` (`gemini-4-neon-<budget>` in `gemini` mode; `claude-opus-5-5-<min(budget, high)>` in `claude` mode) when structural divergence is already explicitly assigned.
+- **Zero-Context ("Goldfish") Isolation & Cross-Judge Independence**: Each candidate runs in its own read-only process, writes only to external scratch (or an isolated worktree for code arenas), and never reads another candidate's output. The Phase C judge reads only the rubric and anonymous candidate paths (`Candidate A`, `Candidate B`, `Candidate C`), never the parent coordinator's preference; prefer a judge from a different model family than the leading candidate.
 
 ---
 
@@ -28,7 +32,7 @@ Open a checklist with one entry per phase (**Frame**, **Fan out**, **Cross-judge
 
 ## Phase B: Fan Out
 
-Launch all $N$ candidates in parallel (`agy --model <model> --dangerously-skip-permissions -p "..."`), each receiving:
+Launch all $N$ candidates in parallel (using the 3-family `agy` + `claude` + `codex` fan-out above for open-ended arenas, or single-CLI `agy` for fixed-option comparisons), each receiving:
 - The exact problem statement and shared grounding paths (e.g., investigation report, target source files, CI config).
 - Its assigned design direction (if comparing explicit options) or open prompt (if exploring divergent solutions).
 - Instructions to write its proposal to its isolated output path and include a brief rationale noting alternatives considered and rejected.
@@ -37,7 +41,7 @@ If a candidate produces no output, proceed with $N-1$ and note the dropout.
 
 ## Phase C: Cross-Judge
 
-Once all Phase B candidates complete, launch one read-only judge (`agy`) with:
+Once all Phase B candidates complete, launch one read-only judge (via `agy`, `claude`, or `codex`, preferring a different model family than the leading candidate) with:
 - The Phase A rubric.
 - The candidate output paths (labeled `Candidate A`, `Candidate B`, ...).
 - Instructions to score each candidate criterion-by-criterion against the rubric, cite concrete risks/strengths from each file, and recommend a base with rationale.
