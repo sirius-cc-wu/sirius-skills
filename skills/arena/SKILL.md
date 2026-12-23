@@ -13,14 +13,12 @@ Open a checklist with one entry per phase (**Frame**, **Fan out**, **Cross-judge
 - When a non-trivial spec, API boundary, or refactor would benefit from independent zero-context ("goldfish") proposals rather than anchoring on the first idea.
 - Before drafting an architecture blueprint whenever a design hits a high-leverage trigger: (1) irreversible persisted, wire, or ABI format; (2) 2+ competing architectural shapes remain open; (3) 3+ crates/layers touched together; or (4) safety-critical, hardware, or concurrency lifecycle.
 
-## Model & Runtime Integration (`~/.config/thinker/config.yaml`)
+## Model & Runtime Independence
 
-- **Open-Ended Design Arenas (Default — 3-Family Phase B Fan Out)**: Spawn 1 isolated read-only candidate per model family in parallel across independent CLIs and quota pools (degrading cleanly if a CLI is unavailable):
-  - **Candidate A (`agy`)**: `agy --sandbox --mode plan --dangerously-skip-permissions --model gemini-4-neon-<budget> --print "..."` (Google Gemini quota)
-  - **Candidate B (`claude`)**: `claude -p --model opus --effort high --permission-mode plan --no-session-persistence --disable-slash-commands` (Opus 5.6; Anthropic quota)
-  - **Candidate C (`codex`)**: `codex exec -m gpt-6.2-sol --effort high --sandbox read-only --ephemeral --web-search disabled --no-read-memories -C <cwd> -o <out>` (explicit `--effort high` since default is `low`; never pass `--add-dir` as it grants write access; OpenAI quota; use `gpt-6.3-astra` only as explicit opt-in override for irreversible/safety-critical forks)
-- **Fixed-Option Comparisons (Pre-Assigned Option A vs. Option B)**: May run single-CLI via `agy` using the Reviewer model from `~/.config/thinker/config.yaml` (`gemini-4-neon-<budget>` in `gemini` mode; `claude-opus-5-5-<min(budget, high)>` in `claude` mode) when structural divergence is already explicitly assigned.
-- **Zero-Context ("Goldfish") Isolation & Cross-Judge Independence**: Each candidate runs in its own read-only process, writes only to external scratch (or an isolated worktree for code arenas), and never reads another candidate's output. The Phase C judge reads only the rubric and anonymous candidate paths (`Candidate A`, `Candidate B`, `Candidate C`), never the parent coordinator's preference; prefer a judge from a different model family than the leading candidate.
+- **Model & Runner Binding**: Concrete candidate models, CLI runners, reasoning budgets, and read-only sandbox flags come from the consuming workflow or user configuration — never hardcode model IDs or vendor-specific CLI commands in this skill.
+- **Open-Ended Design Arenas (Default — Multi-Family Phase B Fan Out)**: Spawn 1 isolated, read-only, zero-context ("goldfish") candidate per configured model family in parallel across independent runners/quota pools (degrading cleanly to the available families if fewer are configured).
+- **Fixed-Option Comparisons (Pre-Assigned Option A vs. Option B)**: May run on a single configured model when structural divergence is explicitly assigned by the coordinator.
+- **Cross-Judge Independence**: Each candidate writes only to external scratch (or an isolated worktree for code arenas) and never reads another candidate's output. The Phase C judge runs read-only, reads only the rubric and anonymous candidate paths (`Candidate A`, `Candidate B`, …), never sees the coordinator's preference, and should use a different model family than the leading candidate when available.
 
 ---
 
@@ -28,11 +26,11 @@ Open a checklist with one entry per phase (**Frame**, **Fan out**, **Cross-judge
 
 1. **State the target artifact** each candidate is producing (design proposal, module boundary, ADR draft, or prototype).
 2. **Derive the rubric**: 3–6 concrete, gradeable criteria for what success looks like on *this* task (e.g., *failure-mode safety*, *diff/maintenance footprint*, *CI/build impact*, *testability*). Candidates see only the task and grounding—not the rubric weights—unless specific constraints are part of the problem statement.
-3. **Assign isolated outputs**: Give each candidate its own external output location (`<appDataDir>/brain/<conversation-id>/scratch/arena/<slug>/candidate-<n>.md` or `$TMPDIR/arena/<slug>/candidate-<n>.md` for design arenas, never inside the target repository; or an isolated worktree via `bun scripts/worktree.ts create` for code arenas).
+3. **Assign isolated outputs**: Give each candidate its own external output location (`<appDataDir>/brain/<conversation-id>/scratch/arena/<slug>/candidate-<n>.md` or `$TMPDIR/arena/<slug>/candidate-<n>.md` for design arenas, never inside the target repository; or an isolated git worktree for code arenas).
 
 ## Phase B: Fan Out
 
-Launch all $N$ candidates in parallel (using the 3-family `agy` + `claude` + `codex` fan-out above for open-ended arenas, or single-CLI `agy` for fixed-option comparisons), each receiving:
+Launch all $N$ candidates in parallel (using the configured multi-family runners for open-ended arenas, or a single configured model for fixed-option comparisons), each receiving:
 - The exact problem statement and shared grounding paths (e.g., investigation report, target source files, CI config).
 - Its assigned design direction (if comparing explicit options) or open prompt (if exploring divergent solutions).
 - Instructions to write its proposal to its isolated output path and include a brief rationale noting alternatives considered and rejected.
@@ -41,7 +39,7 @@ If a candidate produces no output, proceed with $N-1$ and note the dropout.
 
 ## Phase C: Cross-Judge
 
-Once all Phase B candidates complete, launch one read-only judge (via `agy`, `claude`, or `codex`, preferring a different model family than the leading candidate) with:
+Once all Phase B candidates complete, launch one independent read-only judge (preferring a different model family than the leading candidate) with:
 - The Phase A rubric.
 - The candidate output paths (labeled `Candidate A`, `Candidate B`, ...).
 - Instructions to score each candidate criterion-by-criterion against the rubric, cite concrete risks/strengths from each file, and recommend a base with rationale.
