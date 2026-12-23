@@ -9,9 +9,9 @@ Open a checklist with one entry per phase (**Frame**, **Fan out**, **Cross-judge
 
 ## When to Use
 
-- Between **Playbook 6 (Investigation Spike)** and **Playbook 1 (Architectural)** when 2+ genuinely distinct architectural approaches exist (e.g., upstream `[patch.crates-io]` vs. repo-local lifecycle hook) and locking in the wrong shape would be costly.
+- After investigation or requirements discovery, when 2+ genuinely distinct architectural approaches exist (e.g., upstream `[patch.crates-io]` vs. repo-local lifecycle hook) and locking in the wrong shape would be costly.
 - When a non-trivial spec, API boundary, or refactor would benefit from independent zero-context ("goldfish") proposals rather than anchoring on the first idea.
-- Autonomously during **PB-1 Step 4 (Living Architecture)** before drafting `docs/architecture/<subsystem>.md` whenever a design hits an objective trigger: (1) irreversible persisted, wire, or ABI format; (2) 2+ competing architectural shapes remain open after PB-6 or Step 2 requirements; (3) 3+ crates/layers touched together; or (4) safety-critical, hardware, or concurrency lifecycle.
+- Before drafting an architecture blueprint whenever a design hits a high-leverage trigger: (1) irreversible persisted, wire, or ABI format; (2) 2+ competing architectural shapes remain open; (3) 3+ crates/layers touched together; or (4) safety-critical, hardware, or concurrency lifecycle.
 
 ## Model & Runtime Integration (`~/.config/thinker/config.yaml`)
 
@@ -64,11 +64,11 @@ Walk each losing candidate once more for 1–2 concrete ideas worth porting into
 ## Phase F: Verify & Hand Off
 
 - Verify the synthesized design against the rubric and repo invariants (zero-warning builds, Pure Production API, CI compatibility).
-- For **Playbook 1 / Playbook 2**: Record the chosen architecture in `docs/architecture/` (and `docs/proposals/` when an RFC is needed), run **Gate 1 (`bun /home/ccwu/thinker/scripts/goldfish-runner.ts --stage gate1 --kind design <target_files...>`)**, and then author the per-slice `docs/execution/<slice>.md` brief (local pre-flight only, zero Gate 1) before dispatching a Builder; author the concise `accepted` ADR in `docs/decisions/` after implementation passes Gate 2.
+- Record the chosen architecture in `docs/architecture/` (and `docs/proposals/` when an RFC is needed) and hand it off to your project's design review, implementation, and ADR workflow.
 
 ## Outputs
 
 Present a concise synthesis summary containing:
 - The rubric scores and chosen base (plus the Cross-Judge verdict).
 - Each graft ported from losing candidates (and what was rejected and why).
-- Recommended next Playbook step (e.g., PB-1 Architecture + Gate 1, then ephemeral Execution Plan + Builder, followed by a post-Gate 2 ADR).
+- Recommended next step (e.g., record the synthesized architecture and hand off to design review or implementation).
