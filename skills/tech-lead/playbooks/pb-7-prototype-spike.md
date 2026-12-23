@@ -7,7 +7,7 @@
 
 1. **Scope the Decision**
    - Define the exact layout, interaction feel, or stateful workflow being decided.
-   - **Constraint:** Strict scratch isolation (`<appDataDir>/scratch/prototypes/<name>/` or `scratch/prototypes/`). Zero production code changes.
+   - **Constraint:** Strict external scratch isolation (`<appDataDir>/brain/<conversation-id>/scratch/prototypes/<name>/` or `$TMPDIR/prototypes/<name>/`, never inside the target repository). Zero production code changes.
 
 2. **Build Competing Sketches**
    - Implement 2–3 competing approaches (*Option A*, *Option B*, *Option C*) behind a single on-screen variant switcher using `prototype-spike` (vanilla HTML/CSS/JS or the lightest static setup).

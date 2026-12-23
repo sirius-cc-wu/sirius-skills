@@ -14,6 +14,7 @@ A pure collection of self-contained agent skills (`skills/<name>/SKILL.md`), syn
 ### Discovery, Requirements & Domain Modeling
 - [`interview-me`](skills/interview-me/SKILL.md) — One-question-at-a-time intent extraction before planning or specs.
 - [`vision`](skills/vision/SKILL.md) — Evidence-backed project vision, non-goals, and accept-or-resist criteria.
+- [`event-storming`](skills/event-storming/SKILL.md) — Concurrent, asynchronous, and multi-actor domain event discovery with policies and hotspots.
 - [`example-mapping`](skills/example-mapping/SKILL.md) — Story clarification into rules, concrete examples, and open questions.
 - [`feature-mapping`](skills/feature-mapping/SKILL.md) — Flow-based BDD discovery for multi-step workflows and variations.
 - [`gherkin-formulation`](skills/gherkin-formulation/SKILL.md) — Declarative Given-When-Then executable specifications.
@@ -82,6 +83,7 @@ Book-distilled skills originate from [`distilled-practice`](https://github.com/s
 - **Eric Evans** — *Domain-Driven Design* (`model-discovery`, `context-mapping`)
 - **Craig Larman** — *Applying UML and Patterns* (`architecture`, `system-behavior`, `specify-quality-constraints`, `software-design-language-adaptation`, `design-rust-lifecycles`, `behavior-preserving-refactoring`, `vision`, `architecture-decision-records`)
 - **Ivar Jacobson** — *SEMAT / Essence* (`tech-lead` playbooks and Alpha transitions)
+- **Alberto Brandolini** — *Introducing EventStorming* (`event-storming`)
 - **Matt Wynne, John Ferguson Smart, Seb Rose, & Gáspár Nagy** — *Example Mapping*, *BDD in Action*, and *Formulation* (`example-mapping`, `feature-mapping`, `gherkin-formulation`)
 - **Gojko Adzic** — *Specification by Example* (`recover-specification`)
 - **Martin Fowler, Kent Beck, & Joshua Kerievsky** — *Refactoring* and *Refactoring to Patterns* (`code-smell`, `test-design`, `behavior-preserving-refactoring`)

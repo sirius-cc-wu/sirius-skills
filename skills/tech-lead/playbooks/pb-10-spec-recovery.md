@@ -8,7 +8,7 @@
 1. **Pin Baseline, Subsystem Slice & Isolated Worktree (Zero Code Changes)**
    - Scope each recovery PR to one bounded subsystem/module slice (rather than whole-repo in one pass) so operator decision rounds and PR reviews remain tractable.
    - Record exact baseline revision (`git rev-parse HEAD`), target subsystem/module boundaries, exclusions, and named decision owner (operator).
-   - Select target artifacts under the 4-layer taxonomy (`ADR-008`): `docs/requirements/<module-id>.md`, `docs/architecture/<subsystem>.md`, optional concise `docs/decisions/adr-XXX-<slug>.md`, and mandatory `docs/verification/conformance-<module-id>.md`.
+   - Select target artifacts under the 4-layer taxonomy (`ADR-013`): `docs/requirements/<module-id>.md`, `docs/architecture/<subsystem>.md`, optional concise `docs/decisions/adr-XXX-<slug>.md`, and mandatory `docs/verification/conformance-<module-id>.md`.
    - Provision isolated worktree via `bun scripts/worktree.ts create docs/recover-<slug> [base]`.
    - **Constraint:** Zero production code edits; defects and conformance gaps become prioritized follow-up tasks (**PB-1**, **PB-3**, **PB-5**, or **PB-9**).
 
@@ -29,7 +29,7 @@
 4. **Author Normative Artifacts & Baseline Conformance Record**
    - **Requirements (`docs/requirements/<module-id>.md`):** Prescriptive `must`/`must not` rules (`R1`, `R2`...) + failing acceptance examples via `recover-specification` (plus `system-behavior` for external black-box SSDs / wire or IPC schemas).
    - **Architecture (`docs/architecture/<subsystem>.md`):** Living blueprint via `architecture`, `api-and-interface-design`, and `model-discovery` (layering, composition roots, external boundaries, internal port seams, native rules `A1..An` stated self-contained with optional rationale links to accepted ADRs, zero "Current vs. Target" or "Known limitations" sections). Capture cross-document shared terms lazily in `docs/glossary.md` / `docs/glossary/<context>.md` per `skills/model-discovery/references/glossary-format.md`.
-   - **ADRs (`docs/decisions/adr-XXX-<slug>.md`):** Concise (`3–6 KB`, 1–2 page), text-only `accepted` ADRs via `architecture-decision-records` only for lasting architectural forks/invariants backed by `why` evidence or operator decisions (linking outward to `docs/architecture/`).
+   - **ADRs (`docs/decisions/adr-XXX-<slug>.md`):** Concise (`3–6 KB`, 1–2 page), single-decision, pure-text `accepted` ADRs via `architecture-decision-records` only for lasting architectural forks/invariants backed by `why` evidence or operator decisions (plain-prose subsystem names without mutable `docs/architecture/` links; pure supersession only, zero `amends`/`amended_by`).
    - **Conformance Record (`docs/verification/conformance-<module-id>.md`):** Record every rule's baseline status (`Conforms`, `Partial`, `Gap`, or `Not verified`) with baseline source locators (`ADR-004 D3`). For every `Gap` (and `Partial`), record **Gap Category** (`Defect` / `Structural Debt` / `Architectural or Cross-Repo Migration`), **Priority** (`High` / `Medium` / `Low`), **Target Playbook** (`PB-1` / `PB-3` / `PB-5` / `PB-9`), and **Follow-up Owner** so the record acts directly as a prioritized remediation backlog. Never put implementation status inside Layer 2–3 normative artifacts (`ADR-004 I1`).
    - Apply OKF v0.2 frontmatter and validate (`bun run okf:validate`) when OKF tooling exists in the target repository (never commit per-stage `docs/*/index.md` updates in PRs).
 

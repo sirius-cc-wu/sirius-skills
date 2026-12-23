@@ -19,7 +19,7 @@ Companion to `correct`:
 Stay strictly within the active conversation (or the specific conversation ID the operator explicitly names). Do not glob across unrelated `<appDataDir>/brain/*/` conversations from other projects.
 
 - **Primary Thinker (Elephant) transcript**: `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (and `transcript_full.jsonl` for lines with `truncated_fields`).
-- **Subagent & Goldfish logs (optional scope)**: grep `invoke_subagent` in `transcript.jsonl` or include relevant Gate 1/2 Goldfish outputs from `<appDataDir>/scratch/reviews/` if the session's struggles occurred there.
+- **Subagent & Goldfish logs (optional scope)**: grep `invoke_subagent` in `transcript.jsonl` or include relevant Gate 1/2 Goldfish outputs from `$XDG_STATE_HOME/thinker/scratch/reviews/` (or `$THINKER_SCRATCH_DIR`) if the session's struggles occurred there.
 - **Target repository (`<TARGET_REPO_PATH>`)**: Because `agy` runs in `thinker` while working on another repository, resolve the session's target repository absolute path from the operator's prompt or transcript paths (or set `none` if the session worked only on `thinker`). Note any target-repo harness surfaces present or touched (read-only): `<target>/AGENTS.md`, `<target>/CODING_STANDARDS.md`, `<target>/docs/ui/surface-map/`, `<target>/scripts/verify-*`, and `<target>/.agents/skills/*`.
 
 If the transcript path is unavailable, build a tight factual digest of the session (user turns, target repo path, key tool outcomes, failures, corrections, skills and harness files opened) and pass that instead.

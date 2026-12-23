@@ -33,7 +33,7 @@ When a novel interaction, visual hierarchy, or architectural workflow has no est
 ## The Prototyping Rules
 
 1. **Strict Scratch Isolation**:
-   Prototypes MUST be built in an isolated scratch directory (`<appDataDir>/scratch/prototypes/<name>/` or `scratch/prototypes/`), completely separate from production source trees.
+   Prototypes MUST be built in an isolated external scratch directory (`<appDataDir>/brain/<conversation-id>/scratch/prototypes/<name>/` or `$TMPDIR/prototypes/<name>/`), completely separate from target repositories and production source trees.
 2. **Zero Production Overhead**:
    No production build systems, no heavy framework boilerplate, no unit tests, and no production state stores. Use vanilla HTML/CSS/JavaScript or the lightest static setup with hot reload.
 3. **The Variant Switcher**:
@@ -50,7 +50,7 @@ When a novel interaction, visual hierarchy, or architectural workflow has no est
 ```mermaid
 flowchart TD
     A["1. Scope Decision (What interaction/layout are we deciding?)"] --> B["2. Gather References and Prior Art"]
-    B --> C["3. Build Throwaway in scratch/ (Vanilla HTML/CSS/JS)"]
+    B --> C["3. Build Throwaway in External Scratch (Vanilla HTML/CSS/JS)"]
     C --> D["4. Mount Variant Switcher (Option A vs Option B vs Option C)"]
     D --> E["5. Observe and Screenshot on Matching Surface"]
     E --> F["6. Human Review and Decision Handover to Feature Build"]

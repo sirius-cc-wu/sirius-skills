@@ -176,10 +176,9 @@ home, several paths compete, or no usable placement guide exists, use
 to preserve local conventions or select the smallest lifecycle-aware addition.
 Do not create a layout document or speculative directory tree solely because
 the repository lacks explicit guidance.
-When one independently consequential architecture choice needs durable proposed,
-accepted, or superseding history, use external `documentation-and-adrs` with the
-`all` installation or follow repository-native ADR guidance. Do not copy the
-whole design artifact into an ADR.
+When the upstream request involves asynchronous, concurrent, or multi-actor timelines (where linear user journeys break down), use [`event-storming`](../../skills/event-storming/SKILL.md) alongside `model-discovery` and `system-behavior` (including black-box state lifecycle diagrams) before drafting rules or architecture.
+
+When one independently consequential architecture choice needs durable history, follow repository-native ADR guidance (`architecture-decision-records`) with single-decision pure-text ADRs and pure supersession. Do not copy the whole design artifact into an ADR.
 
 A narrow iteration does not require a Markdown iteration record. Its canonical
 changes, validation, and scoped commit can preserve sufficient history. Create

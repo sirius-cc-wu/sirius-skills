@@ -33,9 +33,9 @@ To prevent hallucinated quotes, wrong line numbers, unbacked coverage claims, or
 
 Before qualifying a change, obtain and review:
 1. **Normative Behavioral Specification & Living Architecture**: `docs/requirements/<module-id>.md` (system operations, postconditions, and Example Mapping rules $R_1, R_2, \dots$) and `docs/architecture/<subsystem>.md` (boundaries, internal seams, and native rules `A1..An`).
-2. **Pre-Existing Governing ADRs**: Boundary invariants, prohibited shortcuts, and layer rules from accepted ADRs governing the subsystem (new ADRs for the current change are authored post-Gate 2 at Stage 5). Gate 2 audits against `docs/requirements/`, `docs/architecture/`, and active clauses of pre-existing `accepted` ADRs, **excluding**:
-   - clauses explicitly marked amended by an `Amended on` banner on an `accepted` ADR pointing to a newer `accepted` ADR, and
-   - older ADR invariants recorded in the human-approved HIL #2 `docs/architecture/<subsystem>.md` (`## Pending ADR Supersessions` note merged via the HIL #2 PR) passed via `--context docs/architecture/<subsystem>.md` to both Gate 2 lanes (never an unapproved zero-HIL `docs/execution/` waiver alone; carried across intermediate stacked slices until Thinker ships the amending/superseding ADR and cleans up the blueprint note after the terminal slice passes Gate 2, mandatory even when `--no-adr` is set).
+2. **Pre-Existing Governing ADRs**: Boundary invariants, prohibited shortcuts, and layer rules from accepted ADRs governing the subsystem (new ADRs for the current change are authored post-Gate 2 at Stage 5, except standalone operator-triggered Pre-Build Human-Led ADRs). Gate 2 audits against `docs/requirements/`, `docs/architecture/`, and active clauses of pre-existing `accepted` ADRs, **excluding**:
+   - superseded ADRs (`status: "superseded"` with `superseded_by` in YAML frontmatter), and
+   - older ADR invariants recorded in the human-approved HIL #2 `docs/architecture/<subsystem>.md` (`## Pending ADR Supersessions` note approved in Draft PR #2) passed via `--context docs/architecture/<subsystem>.md` to both Gate 2 lanes (never an unapproved zero-HIL `docs/execution/` waiver alone; carried across intermediate stacked slices until Thinker ships the superseding ADR using pure supersession and cleans up the blueprint note after the terminal slice passes Gate 2, mandatory even when `--no-adr` is set).
 3. **Execution Report**: Test runner output, pass/fail counts, and commit hashes.
 4. **Code Diff**: All modified production and test files.
 
@@ -55,7 +55,7 @@ Before qualifying a change, obtain and review:
 - Reject vacuous assertions (e.g. `expect(true).toBe(true)`), tautologies, or assertions that test only mock mechanics rather than domain outcomes.
 
 ### 3. Architecture & ADR Invariant Fidelity
-- Inspect production code diff against `docs/architecture/` (native rules `A1..An`) and un-superseded, un-amended clauses of `accepted` ADRs (excluding invariants recorded in the human-approved HIL #2 `docs/architecture/` `## Pending ADR Supersessions` note).
+- Inspect production code diff against `docs/architecture/` (native rules `A1..An`) and active `accepted` ADRs (excluding superseded ADRs and invariants recorded in the human-approved HIL #2 `docs/architecture/` `## Pending ADR Supersessions` note).
 - Verify that declared architectural boundaries (e.g. Hexagonal ports & adapters, domain isolation, aggregate consistency boundaries) are preserved.
 - Reject unauthorized shortcuts, bypassing of defined adapters, or unapproved dependencies.
 
@@ -128,11 +128,11 @@ Route findings deterministically to the responsible phase:
 | :--- | :--- | :--- | :--- |
 | **Implementation Defect** | Test failed, vacuous assertion, missing edge case | **Implementation** | Fix implementation or add genuine test assertions. |
 | **Phantom Code** | New production function has no caller outside unit tests | **Implementation** | Connect capability to live execution path or remove dead code. |
-| **Architectural Breach** | Violated architecture seam, ADR pattern, or unauthorized dependency | **Implementation** | Refactor code to comply with `docs/architecture/` and un-superseded, un-amended `accepted` ADRs (never revert an invariant recorded in the human-approved HIL #2 `docs/architecture/` `## Pending ADR Supersessions` note). |
+| **Architectural Breach** | Violated architecture seam, ADR pattern, or unauthorized dependency | **Implementation** | Refactor code to comply with `docs/architecture/` and active `accepted` ADRs (never revert an invariant recorded in the human-approved HIL #2 `docs/architecture/` `## Pending ADR Supersessions` note). |
 | **Test Intrusion / Visibility Leak** | Test backdoor, test hook in production, visibility mismatch | **Implementation** | Move test utilities to test modules, expose pure DI seam, match visibility. |
 | **Compiler Warning** | Escaped compiler or linter warning under fatal flags | **Implementation** | Fix warnings with fatal warning flags enabled. |
 | **Specification Gap** | Contradictory rules, missing error contracts | **Spec Author (HIL #1 Re-Entry)** | Halt and land an HIL #1 requirements-amendment PR (plus a fresh HIL #2 PR if architecture changes), rebase the slice branch, update `docs/execution/<slice>.md`, and run local pre-flight grounding before resuming. |
-| **Architectural Defect** | Living architecture or un-superseded accepted ADR proves infeasible or contradictory | **Architecture / ADR** | Halt and land a fresh HIL #2 `docs/<arch-slug>` PR (rebase slice, update `docs/execution/<slice>.md`, run local pre-flight grounding), and author a superseding/amending ADR if amending an existing accepted ADR. |
+| **Architectural Defect** | Living architecture or active accepted ADR proves infeasible or contradictory | **Architecture / ADR** | Halt and update PR #2 `docs/architecture/<subsystem>.md` for renewed HIL #2 approval (rebase slice, update `docs/execution/<slice>.md`, run local pre-flight grounding), and author a superseding ADR using pure supersession if replacing an existing accepted ADR. |
 
 ---
 

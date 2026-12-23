@@ -24,7 +24,7 @@ Open a checklist with one entry per phase (**Frame**, **Fan out**, **Cross-judge
 
 1. **State the target artifact** each candidate is producing (design proposal, module boundary, ADR draft, or prototype).
 2. **Derive the rubric**: 3–6 concrete, gradeable criteria for what success looks like on *this* task (e.g., *failure-mode safety*, *diff/maintenance footprint*, *CI/build impact*, *testability*). Candidates see only the task and grounding—not the rubric weights—unless specific constraints are part of the problem statement.
-3. **Assign isolated outputs**: Give each candidate its own output location (`scratch/arena/<slug>/candidate-<n>.md` for design arenas, or an isolated worktree via `bun scripts/worktree.ts create` for code arenas).
+3. **Assign isolated outputs**: Give each candidate its own external output location (`<appDataDir>/brain/<conversation-id>/scratch/arena/<slug>/candidate-<n>.md` or `$TMPDIR/arena/<slug>/candidate-<n>.md` for design arenas, never inside the target repository; or an isolated worktree via `bun scripts/worktree.ts create` for code arenas).
 
 ## Phase B: Fan Out
 
