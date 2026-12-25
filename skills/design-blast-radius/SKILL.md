@@ -1,6 +1,6 @@
 ---
 name: design-blast-radius
-description: "Estimates implementation blast radius from requirement specs, architecture designs, RFCs, or spec PR drafts against the real codebase before coding, surfacing Added/Improved/Affected user-facing capabilities and attributing projected subsystems, hot-file churn, complexity multipliers, and LOC bands back to individual rules and invariants so the operator can drop, delegate, defer, relax, or stack scope into reviewable PRs."
+description: "Estimates implementation blast radius from requirement specs, architecture designs, RFCs, or spec PR drafts against the real codebase before coding, surfacing Added/Improved/Affected user-facing capabilities and attributing projected subsystems, hot-file churn, complexity multipliers, and LOC bands back to individual rules and invariants so the operator can drop, delegate, defer, relax, or stack scope into reviewable PRs. Supports --browser mode to generate an interactive local HTML scope simulator with clickable Keep/Drop/Defer toggles, a live Build-vs-Value SVG dependency graph, and real-time review budget calculation."
 ---
 
 # Design Blast Radius
@@ -25,6 +25,7 @@ Pre-code, read-only skill that prices requirement rules (`R1..Rn`) and architect
 - **Strictly read-only during analysis:** Never edit production source files or run build/test loops while estimating blast radius.
 - **No abstract guessing:** Every cost row must cite real target-repo paths, `wc -l` counts on touched existing files, and 1–2 existing calibration peer modules (or prior PRs) in the same repository.
 - **Keep spec docs clean:** Place the Blast Radius Budget table and stacked-PR slice caps in **chat or the PR description** — never embed delivery roadmaps, slice plans, or review checklists inside living requirement or architecture prose.
+- **Scratch-only HTML artifacts:** Any `--browser` HTML artifact belongs strictly in conversation scratch space (`<appDataDir>/brain/<conversation-id>/scratch/blast-radius-<slug>.html`) or an OS temp directory fallback (`$TMPDIR`), never inside the target repository.
 - **Operator-authorized edits only:** Modify requirement or architecture documents only *after* the operator explicitly picks a dial-back option during negotiation.
 
 ## Workflow (4 Grounded Passes + Interactive Negotiation)
@@ -86,6 +87,19 @@ For every `L`/`XL` row or driver pushing the plan over the Human Review Budget, 
 
 Recompute the attribution table live as the operator accepts, rejects, or adjusts levers until the agreed budget is locked.
 
+## Interactive Browser Mode (`--browser`)
+
+When invoked with `--browser` (or when the operator asks for an interactive HTML scope view), generate one self-contained, zero-CDN HTML simulator in scratch space instead of relying solely on static chat tables:
+
+1. Sanitize `<slug>` to a lowercase single-segment slug matching `[a-z0-9-]+` (rejecting/stripping path separators, `..`, and whitespace) before writing `<appDataDir>/brain/<conversation-id>/scratch/blast-radius-<slug>.html` (or `$TMPDIR/blast-radius-<slug>.html` fallback — never inside the target repository).
+2. Escape all untrusted repository or spec text (use DOM `textContent` for dynamic rendering and escape HTML/script delimiters in embedded JSON).
+3. Include four synchronized interactive panels:
+   - **Quick presets & live budget meter:** Recompute min–max LOC, % saved vs. baseline, active subsystems, and recommended stacked-PR count (`<= 1,500 LOC/PR`) in real time.
+   - **Interactive SVG dependency graph:** Render solid `-->` arrows for **Build Dependency (`Requires`)** (auto-flagging broken dependents when a prerequisite is dropped/deferred) and dashed `-.->` arrows for **Value Coupling (`Pairs with` / `Amplifies`)** (showing an amber value-reduction warning when a partner is cut). Clicking a node highlights its edges and focuses its card.
+   - **Capability cards (`C1..Cn`) + Lever A/B toggles:** Clickable `Keep` / `Drop / Delegate` / `Defer to Proposal` controls plus rule/boundary trim toggles showing live warnings and savings.
+   - **Hot-files table & one-click `Copy Decision`:** Cite real `wc -l` counts and export a crisp paste-back summary (`Keep`, `Drop/Delegate`, `Defer to Proposal`, `Levers`, `Stack`) for chat.
+4. Extract the inline `<script>` block to a temporary `.js` file, run `node --check`, delete the temporary `.js` file, and open the HTML file via `xdg-open`, `open`, or browser MCP (degrading gracefully with the `file://` link when headless).
+
 ## Output Template (Chat & PR Description)
 
 ```markdown
@@ -139,3 +153,4 @@ flowchart TD
 - [ ] Whole-capability `Drop / Delegate / Defer` (`Lever 0`) was evaluated first for every `L`/`XL` item (or marked `"N/A — core/unique"` so the operator can still override).
 - [ ] Top 2–3 Pareto cost drivers and Levers 0/A/B/C are presented for every `L`/`XL` or over-budget item.
 - [ ] Budget table and slice caps live in chat / PR description only — zero delivery roadmaps or review checklists written into living requirement or architecture prose.
+- [ ] If `--browser` was requested, the HTML simulator lives strictly outside the target repo, uses zero CDNs, escapes dynamic text via `textContent`, and passes `node --check` on its extracted `<script>`.
