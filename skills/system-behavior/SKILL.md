@@ -33,7 +33,7 @@ Use:
 
 Describe postconditions declaratively, preferably as completed changes: instances created or deleted, attributes changed, and links formed or broken. State the identities involved. A new instance usually needs associations as well as attribute values.
 
-Do not write an algorithm, name implementation methods, prescribe SQL, or specify memory allocation. Do not claim that a successful contract defines failure behavior; describe failures and preserved guarantees separately when the scenario requires them. Do not hide required validation by declaring the checked condition a precondition.
+Do not write an algorithm, name implementation methods, prescribe SQL, or specify memory allocation. Do not claim that a successful contract defines failure behavior; describe failures and preserved guarantees separately when the scenario requires them. Do not hide required validation by declaring the checked condition a precondition. Keep contracts single-source: reference existing requirement rule IDs for shared validation or error catalogs rather than re-enumerating them across multiple contracts, reserving contract cells for noteworthy domain state changes.
 
 If a contract discovers a missing concept or relationship, revise the domain model. If legal event order is complex, add a focused state machine; do not force ordering rules into unrelated contracts.
 

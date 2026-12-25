@@ -42,7 +42,8 @@ A pure collection of self-contained agent skills (`skills/<name>/SKILL.md`), syn
 - [`walkthrough-me`](skills/walkthrough-me/SKILL.md) — Interactive, checkpointed tours of PRs, commits, or local diffs.
 
 ### Review, Qualification & Auditing
-- [`doubt-driven-development`](skills/doubt-driven-development/SKILL.md) — Fresh-context adversarial review of specs, decisions, and plans.
+- [`doubt-driven-development`](skills/doubt-driven-development/SKILL.md) — Standalone Elephant–Goldfish fresh-context adversarial review (default 3 cycles).
+- [`design-blast-radius`](skills/design-blast-radius/SKILL.md) — Pre-code blast-radius estimation and dial-back negotiation against the real codebase.
 - [`spec-qualification`](skills/spec-qualification/SKILL.md) — Binary VERIFIED/UNVERIFIED qualification against specs and ADRs.
 - [`code-review-and-quality`](skills/code-review-and-quality/SKILL.md) — Multi-axis pre-merge code review with severity-labeled findings.
 - [`review-pr`](skills/review-pr/SKILL.md) — Read-only GitHub PR retrieval, analysis, and user-authorized comments.
@@ -66,6 +67,7 @@ A pure collection of self-contained agent skills (`skills/<name>/SKILL.md`), syn
 - [`create-verification-harness`](skills/create-verification-harness/SKILL.md) — Agent-drivable runtime verification harnesses and Glass Surface Maps.
 - [`maintain-verification-harness`](skills/maintain-verification-harness/SKILL.md) — Upkeep loop keeping surface maps and harnesses honest.
 - [`reflect`](skills/reflect/SKILL.md) — Three-lens Goldfish session reflection routing durable learnings (user-invoked `/reflect`).
+- [`skill-design`](skills/skill-design/SKILL.md) — Designs, stress-tests, and audits reusable `SKILL.md` skills for portability, dry runs, and prose ablation.
 - [`create-pr`](skills/create-pr/SKILL.md) — Convention-aware GitHub pull request creation.
 - [`github-issue-workflow`](skills/github-issue-workflow/SKILL.md) — Duplicate-checked issue intake, triage, and evidence-based closure.
 

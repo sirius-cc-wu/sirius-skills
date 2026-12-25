@@ -40,5 +40,6 @@ Document enough context for a new developer to understand the essential decision
 - Ensure a provided interface has an owner and each required interface has a planned provider or an explicit gap.
 - Distinguish static dependencies from physical network connections.
 - State what actually happened in an architectural experiment, including load and failure conditions; do not report a proposed mechanism as a measured property.
+- Verify that each failure mode, fallback branch, and timer/concurrency invariant has an explicit testability seam (host-verifiable via pure IoC, virtual clocks, or barriers, or explicitly bounded as target-only), with zero `#[cfg(test)]` production backdoors.
 
 Source: §§33.4–33.9 and §§39.1–39.5; supplied PDF pp. 740–757 and 871–887. The lending scenario and cross-view checklist are adaptations.

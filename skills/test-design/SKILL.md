@@ -87,7 +87,7 @@ Execution coordinators may embed this block directly in Builder task briefs when
 - **Deterministic Async**: Use paused/virtual clocks and explicit `Notify`/`oneshot` barriers; never introduce wall-clock sleeps or `yield_now()` polling guesses.
 - **Modular Test Files & Pure Prod API**: Split test files past ~600–800 lines into `tests/{mod.rs, <concern>.rs}`; keep 100% of test utilities out of production `src/`.
 - **No Tautological Constant Tests**: Never write runtime unit tests asserting a literal `const` equals itself; verify constants through live behavioral tests (or a 1-line compile-time `const` assert if a contracted constant must be pinned).
-- **Enduring Domain Names (`T8`)**: Name test files, modules, and test functions after observable behavior or domain concepts — never after ephemeral delivery labels (`slice_*`, `phase_*`, `task_*`, `finding_*`, `pr_*`). Put spec/rule/issue references in comments.
+- **Enduring Domain Names (`T8`)**: Name test files, modules, and test functions after observable behavior or domain concepts — never after ephemeral delivery labels (`slice_*`, `phase_*`, `task_*`, `finding_*`, `pr_*`, `issue_*`). Put spec/rule/issue references in doc comments above the test.
 ```
 
 ---
@@ -102,7 +102,7 @@ Apply proportional judgment during `code-review-and-quality` and `spec-qualifica
   - Flaky wall-clock `sleep` dependencies where deterministic virtual time or barriers apply.
 - **Structural (`Required` on newly added test suites)**:
   - Adding **≥3 copy-pasted 50+ line tests** or **≥3 new single-purpose trait stubs** in the same PR without factoring a shared Test Driver / Configurable Fake.
-  - Naming newly created test files, modules, or test functions after ephemeral delivery or process labels (`slice_*`, `phase_*`, `task_*`, `finding_*`, `pr_*`) instead of enduring domain behavior (`T8`).
+  - Naming newly created test files, modules, or test functions after ephemeral delivery or process labels (`slice_*`, `phase_*`, `task_*`, `finding_*`, `pr_*`, `issue_*`) instead of enduring domain behavior (`T8`).
 - **Non-Blocking (`Nit` / `Optional` — defer to cleanup or `T7`/`T8`)**:
   - Tautological runtime unit tests comparing literal constants (`const == literal`); suggest replacing with behavioral coverage or a 1-line compile-time `const` assert (`T7`).
   - Pre-existing oversized or milestone-named test files or legacy duplication untouched by the PR's new tests; record as a follow-up cleanup candidate rather than blocking an otherwise verified deliverable.

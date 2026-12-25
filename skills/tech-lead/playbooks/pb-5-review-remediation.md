@@ -16,7 +16,7 @@
    - Consolidate all discovered occurrences into one unified remediation scope (`R1.1`, `R1.2`, ...) so the builder resolves every site in one round.
 
 3. **Human Selection Gate**
-   - Present consolidated findings to the operator. Operator selects authorized must-fix IDs.
+   - Present consolidated findings to the operator. Operator selects authorized must-fix IDs. When review feedback requests cross-module structural refactoring unrelated to the PR's core behavior, route it to a follow-up **PB-9** slice rather than bloating the active PR.
 
 4. **Builder Remediation Dispatch (Mode B)**
    - Dispatch builder subagent in Mode B (Scoped Remediation) in an isolated worktree with the authorized IDs and full sibling site list.
