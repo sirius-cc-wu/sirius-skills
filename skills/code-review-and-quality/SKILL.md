@@ -63,6 +63,9 @@ Does the change fit the system's design?
 - **Does test-only configuration change production structure or flow?** Flag test-specific fields, backdoor methods, backdoor constructors, or production initialization/runtime branches selected by `#[cfg(test)]`, `#[cfg(not(test))]`, test-only features, `#ifdef`, or equivalent switches. Require first-class Dependency Injection seams (factories, strategy interfaces, closures) where production paths delegate to the same orchestration. Do not flag `#[cfg(test)] mod tests` or genuinely test-only support in test directories.
 - **Does visibility match signature types?** Verify that no function, method, or trait implementation exposes private or internal types across a wider visibility boundary (e.g. `pub fn` taking `pub(crate)` argument, which triggers `private_interfaces` warnings). Visibility must match the least visible type in the signature.
 - **Are all newly added seams wired to live production callers?** Audit call paths to verify that newly created IoC seams, factories, or builders are actively called in production initialization, eliminating dead phantom seams.
+- **Does the introduced seam match prevailing crate idioms and preserve lifetime hygiene?** Audit newly introduced traits and Dependency Injection seams against existing codebase patterns:
+  - In Rust, if the crate already uses `#[async_trait]`, reject hand-rolled `Pin<Box<dyn Future<... + 'a>>>` desugaring.
+  - Flag **Accidental Lifetime Contagion**: reject unifying parameter lifetimes (`'a`) over mutable references (`&'a mut`) in async traits that over-constrain the borrow checker. Demand `'static` (zero-lifetime) futures by passing owned data or encapsulating locks within the strategy implementation whenever feasible.
 
 ### 4. Security
 
@@ -102,6 +105,8 @@ When you flag a structural problem, propose the move — not just the problem. A
 - **Extract a helper, or split a large file** into focused modules.
 
 Prefer the remedy that removes moving pieces over one that spreads the same complexity around.
+
+For formal diagnosis, use `code-smell` (tactical Fowler smells) or `design-smell` (structural Suryanarayana smells); route deferred non-blocking structural/local debt or large-file decomposition to a dedicated behavior-preserving refactoring slice.
 
 ## Change Sizing
 
