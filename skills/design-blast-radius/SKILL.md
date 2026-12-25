@@ -1,13 +1,13 @@
 ---
 name: design-blast-radius
-description: "Estimates implementation blast radius from requirement specs, architecture designs, RFCs, or spec PR drafts against the real codebase before coding, attributing projected subsystems, hot-file churn, complexity multipliers, and LOC bands back to individual rules and invariants so the operator can negotiate, relax, defer, or stack scope into reviewable PRs."
+description: "Estimates implementation blast radius from requirement specs, architecture designs, RFCs, or spec PR drafts against the real codebase before coding, surfacing Added/Improved/Affected user-facing capabilities and attributing projected subsystems, hot-file churn, complexity multipliers, and LOC bands back to individual rules and invariants so the operator can drop, delegate, defer, relax, or stack scope into reviewable PRs."
 ---
 
 # Design Blast Radius
 
 Pre-code, read-only skill that prices requirement rules (`R1..Rn`) and architectural invariants (`A1..An`) against the actual target codebase **before** implementation begins.
 
-**Core question:** *Which 20% of rules or architectural boundaries are driving 80% of the projected diff and cross-subsystem edits, and what can we relax, defer, or stack before writing code?*
+**Core question:** *What user-facing capabilities does this spec add, improve, or affect, which 20% of rules drive 80% of the projected diff, and what can we drop/delegate, defer to a future proposal, relax, or stack before writing code?*
 
 ## When to Use
 
@@ -51,9 +51,11 @@ Score every rule and invariant against the 8 code-explosion multipliers:
 7. **Missing primitive / cross-platform gap:** Required capabilities (Git, diffing, file watching, embedded DB/persistence) are absent from `Cargo.toml`/`package.json`, or Unix + Windows parity is active (`libc` + `windows-sys`, path/permission semantics).
 8. **Stateful frontend & E2E fan-out:** Expands a minimal UI (e.g., a few-hundred-line vanilla JS/CSS layer) into multi-mode views, DOM state/scroll preservation, inline editors, live sync, and corresponding browser E2E suites (e.g., Playwright).
 
-### Pass 3 — Rule-to-Blast-Radius Attribution Table & Pareto Callout
+### Pass 3 — Capability Inventory, Attribution Table & Pareto Callout
 
-Attribute projected cost back to individual rules and invariants (not just one grand total):
+First, emit a concise **Capability Inventory** listing every user-facing capability as **`Added`**, **`Improved`**, or **`Affected`** in plain English (with mapped rules, rough LOC band, and an explicit operator question such as *"Already covered by another tool, or defer to a future proposal?"*). Because the LLM cannot see the operator's full external workflow, this surface lets the operator drop, delegate, or defer whole capabilities directly.
+
+Then attribute projected cost back to individual rules and invariants (not just one grand total):
 
 - Use **calibrated LOC bands** (combined prod + test):
   - `S`: `<250L`
@@ -61,7 +63,7 @@ Attribute projected cost back to individual rules and invariants (not just one g
   - `L`: `600–1,500L`
   - `XL`: `>1,500L`
 - Record subsystems touched, hot files (`>800L` with exact `wc -l`), multipliers hit, band, and estimated % share.
-- Explicitly flag any **late defensive additions or edge-case rules** that pushed a row into `L`/`XL` or pulled in an extra subsystem (marking them as trade-off candidates).
+- Explicitly flag (a) any **whole capability overlapping an adjacent tool or deferrable to a future proposal** (`Drop / Delegate / Defer`) and (b) any **late defensive additions or edge-case rules** that pushed a row into `L`/`XL` or pulled in an extra subsystem (`Candidate`).
 - Evaluate the total against the **Human Review Budget** (default per-PR target unless overridden by the operator):
   - `<= 1,200–1,500` total LOC (prod + test)
   - `<= 15` changed files
@@ -70,8 +72,9 @@ Attribute projected cost back to individual rules and invariants (not just one g
 
 ### Pass 4 — Interactive Dial-Back Negotiation
 
-For every `L`/`XL` row or driver pushing the plan over the Human Review Budget, present **3 concrete levers**:
+For every `L`/`XL` row or driver pushing the plan over the Human Review Budget, evaluate **`Lever 0` first**, then present **Levers A/B/C**:
 
+- **Lever 0 — Drop, Delegate, or Defer Whole Capability (Product Scope):** Propose removing a whole capability entirely when it overlaps an adjacent workflow tool (delegate) or isn't needed for the immediate goal (defer to a future `docs/proposals/` item). State the capability cut, covering tool or deferred proposal target, estimated LOC/subsystem savings, and workflow handoff or deferral impact. If clearly core/unique, note `"N/A — core/unique"` briefly so the operator can still override based on external workflow knowledge.
 - **Lever A — Relax / Trim Rule (Requirements):** State the simplified rule, estimated LOC and subsystem savings, and the explicit residual risk accepted.
 - **Lever B — Narrow / Defer Architecture Boundary (Architecture):** Identify the seam, fallback, or hardening mechanism to keep local or defer to a follow-up ticket, with savings and trade-off.
 - **Lever C — Lock Stacked-PR Slice Cap (Delivery):** When a rule is non-negotiable, define an explicit stacked-PR split (`S1 -> S2 -> ... -> Sn`, keeping any structural refactor in its own PR — never collapsing multiple slices and refactors into one monolithic PR) where each PR fits inside the review budget.
@@ -88,6 +91,12 @@ Recompute the attribution table live as the operator accepts, rejects, or adjust
 - **Calibration Peer(s):** `<path/to/peer>` (`<wc -l>` LOC) [, `<PR #>`]
 - **Missing Primitives / Platform Scope:** `<none | absent deps, Unix/Windows parity>`
 
+#### Capability Inventory (Operator Cut / Delegate / Defer Check)
+
+| Capability (Plain English) | Change | Rules / Invariants | Est. Band | Already Covered Elsewhere / Defer? |
+| :--- | :--- | :--- | :--- | :--- |
+| `<e.g., Line-by-line diff viewer>` | `Added` | `R4` | `L–XL` | `<e.g., Covered by GitHub PR page? Drop/Defer?>` |
+
 | Rule / Invariant | Subsystems | Hot Files (`>800L`) | Multipliers Hit | Est. Band (Prod + Test) | Share | Trade-off Flag |
 | :--- | :--- | :--- | :--- | :--- | ---: | :--- |
 | `R1` + `A4` | `<subsys>` | `<file>` (`<N>L`) | Cross-subsys, Barrier | `XL (>1,500L)` | `~30%` | `Candidate` |
@@ -98,6 +107,7 @@ Recompute the attribution table live as the operator accepts, rejects, or adjust
 
 #### Dial-Back Options
 - **`R1` + `A4`:**
+  - **Lever 0 (Drop / Delegate / Defer):** <remove capability; rely on adjacent tool or move to `docs/proposals/`> → saves `<band/LOC>`, handoff/impact: `<impact>`
   - **Lever A (Relax rule):** <simplified rule> → saves `<band/LOC>`, risk: `<residual risk>`
   - **Lever B (Narrow boundary):** <defer/localize mechanism> → saves `<band/LOC>`, trade-off: `<trade-off>`
   - **Lever C (Stack PR cap):** `S1: ...`, `S2: ...`, `Refactor: ...` (separate PR)
@@ -108,6 +118,8 @@ Recompute the attribution table live as the operator accepts, rejects, or adjust
 - [ ] Every cost row cites real target-repo paths and `wc -l` counts for touched existing files (no abstract estimates).
 - [ ] At least 1–2 calibration peer modules/PRs from the same repo anchor the LOC bands.
 - [ ] All 8 complexity multipliers were checked (including missing primitives/cross-platform gaps, stateful UI/E2E fan-out, and the `~1.0–1.5x` test overhead multiplier).
+- [ ] Plain-English Capability Inventory lists every `Added` / `Improved` / `Affected` user-facing capability with an operator cut/delegate/defer prompt.
 - [ ] Late defensive additions or edge-case rules pushing scope into `L`/`XL` are explicitly flagged as trade-off candidates.
-- [ ] Top 2–3 Pareto cost drivers and Levers A/B/C are presented for every `L`/`XL` or over-budget item.
+- [ ] Whole-capability `Drop / Delegate / Defer` (`Lever 0`) was evaluated first for every `L`/`XL` item (or marked `"N/A — core/unique"` so the operator can still override).
+- [ ] Top 2–3 Pareto cost drivers and Levers 0/A/B/C are presented for every `L`/`XL` or over-budget item.
 - [ ] Budget table and slice caps live in chat / PR description only — zero delivery roadmaps or review checklists written into living requirement or architecture prose.
