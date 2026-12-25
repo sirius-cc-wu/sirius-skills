@@ -9,11 +9,11 @@ description: Author and maintain concise Architecture Decision Records (ADRs) ca
 
 An **Architecture Decision Record (ADR)** is an authoritative, binding contract that captures a significant technical decision, the context that necessitated it, its consequences, and the system invariants it establishes.
 
-In `thinker`, ADRs are **concise, immutable decision logs** (`3–6 KB`, 1–2 pages) answering *why X beat Y* and recording accepted trade-offs and system invariants. They originate from **two authorized sources**:
+In `thinker`, ADRs are **concise, immutable decision logs** (`<= 6 KB` ceiling; typically `1.5–4 KB` — never pad a short decision to hit a minimum) answering *why X beat Y* and recording accepted trade-offs and system invariants. They originate from **two authorized sources**:
 * **Evidence-Proven ADR *(default, Thinker-triggered)*:** Authored with or right after Gate-2-verified implementation, completed investigation/prototype spikes, or brownfield specification recovery.
 * **Pre-Build Human-Led ADR *(operator-triggered)*:** Authored before implementation **only** when explicitly requested by the human decision owner to lock a settled, irreversible protocol, security, regulatory, or governance constraint. Must carry explicit provenance (at least one of: `generated.by: "human:<id>"`, a `status: "accepted"` `docs/proposals/` entry in frontmatter `sources:`, or an explicit operator-request record in both the standalone PR description and Gate 1 `--context`) and must ship in a standalone `docs/` PR outside the host workflow's normal feature PR and sign-off cap.
 
-Thinker must never autonomously open speculative upfront ADRs (`draft` or `proposed`). Lifecycle is strictly `accepted | superseded | deprecated` (no `proposed` status; `draft` is only for WIP iteration when requested by a human reviewer). Ready-for-review ADR PRs use `status: "accepted"` with truthful `verified: { by: "process:gate-1", at: "<ISO-8601>" }` (never forging `human:<id>`). Keep accepted bodies immutable and use **pure supersession only** (`status: "superseded"`, `superseded_by: "<ADR-ID>"` strictly in YAML frontmatter — never `amends`/`amended_by` and never placing superseded IDs inside Context prose). Name affected subsystems in plain prose rather than linking to mutable `docs/architecture/` file paths.
+Thinker never autonomously opens speculative upfront ADRs (`draft`/`proposed`). Lifecycle is `accepted | superseded | deprecated` (`draft` only when human-requested); ready-for-review PRs use `status: "accepted"` with truthful `verified: { by: "process:gate-1", at: "<ISO-8601>" }` (never forging `human:<id>`). Keep accepted bodies immutable, use pure supersession only, and name affected subsystems in plain prose.
 
 ---
 
@@ -35,7 +35,8 @@ The dependency between ADRs and Architecture documents is strictly one-way so im
 
 ### Pure Supersession Only (Immutable Accepted Body)
 * Once an ADR reaches `status: "accepted"`, its body stays immutable (pure typo/formatting fixes excepted).
-* Replace changed decisions exclusively with **pure supersession**: create a new single-decision ADR (`supersedes: "ADR-XXX"` in YAML frontmatter) and update **only YAML frontmatter** on the replaced ADR (`status: "superseded"`, `superseded_by: "ADR-YYY"`). Do **not** use retired `amends`/`amended_by` fields or repeat superseded IDs inside Context prose.
+* Replace changed decisions exclusively with **pure supersession**: create a new self-contained ADR (`supersedes: "ADR-XXX"` or `supersedes: ["ADR-XXX", "ADR-YYY"]` in YAML frontmatter) that **restates every surviving clause** so readers never need the replaced ADR(s). Update **only YAML frontmatter** on each replaced ADR (`status: "superseded"`, `superseded_by: "ADR-ZZZ"`). Never use `amends`/`amended_by` or repeat superseded IDs inside `description` or body prose.
+* **Pre-draft corpus sweep:** Before drafting a superseding ADR, `grep` `docs/decisions/` for other `status: "accepted"` ADRs referencing the superseded ID or holding conflicting clauses, and `grep` traced `docs/requirements/` + `docs/architecture/` for contradictory clauses so all sibling updates land in Pass 1 (avoiding multi-round Gate 1 churn).
 * Keep target-repo ADR links in `docs/architecture/` updated to point only to `accepted` ADRs (validated by `bun run okf:validate`).
 
 ### Where Do Alternatives and Debates Belong?
@@ -74,9 +75,9 @@ Discovery ──► Architecture & Specs ──► Implementation ──► Qual
    Store the record in the target project's canonical decision directory (e.g. `docs/decisions/`). Follow
    [Markdown Artifact Frontmatter](../design-repository-artifact-layout/references/markdown-artifact-frontmatter.md).
 3. **Verify sequence and numbering:** Check existing ADR numbers to avoid collisions (`adr-XXX-short-slug.md`).
-4. **Draft the authoritative record:** Wait until implementation (Gate 2) or spikes prove the decision in code (unless the operator explicitly triggers a **Pre-Build Human-Led ADR** with recorded provenance), then author a concise single-decision ADR (`3–6 KB`, 1–2 pages) strictly recording the final accepted decision, *why X beat Y*, direct context, and binding invariants. Omit debate transcripts, chronological journals, and detailed design blueprints; name affected subsystems in plain prose rather than linking to mutable `docs/architecture/` paths; pre-implementation proposals belong in `docs/proposals/`, never in `docs/decisions/`.
-5. **Establish traceability:** Reference governing requirements or accepted proposals via YAML frontmatter `sources:` / plain prose; use `supersedes:` / `superseded_by:` strictly in YAML frontmatter when replacing an older accepted ADR (pure supersession only — never `amends`/`amended_by`).
-6. **Submit for approval:** Set `status: "accepted"` on Ready-for-Review ADR PRs with truthful `verified: { by: "process:gate-1", at: "<ISO-8601>" }` (never forging `human:<id>`; use `status: "draft"` only for WIP iteration when requested; `proposed` remains retired), clear autonomous design review (`doubt-driven-development` via the host workflow's isolated design-review gate), and open a PR for human sign-off.
+4. **Draft the authoritative record:** Wait until Gate 2 or spikes prove the decision (unless operator-triggered **Pre-Build Human-Led ADR** with provenance), run the pre-draft corpus sweep when superseding, and author a concise single-decision ADR (`<= 6 KB` ceiling; never pad) stating *why X beat Y*, direct context, and binding invariants—plain-prose subsystems, zero debate journals or blueprints (proposals belong in `docs/proposals/`).
+5. **Establish traceability:** Reference requirements/accepted proposals via frontmatter `sources:` or plain prose; put `supersedes:` / `superseded_by:` strictly in YAML frontmatter.
+6. **Submit for approval:** Set `status: "accepted"` + `verified: { by: "process:gate-1", at: "<ISO-8601>" }`, clear Gate 1 (`doubt-driven-development`), and open a PR for sign-off.
 
 ---
 
@@ -104,7 +105,7 @@ date: "YYYY-MM-DD"
 tags: [architecture, decision, subsystem-name]
 generated: { by: "human:sirius", at: "YYYY-MM-DDTHH:MM:SSZ" }
 verified: { by: "human:sirius", at: "YYYY-MM-DDTHH:MM:SSZ" }
-supersedes: "" # optional, e.g. "ADR-001"
+supersedes: "" # optional string or list, e.g. "ADR-001" or ["ADR-010", "ADR-013"]
 superseded_by: "" # optional, set when superseded
 ---
 
@@ -142,6 +143,7 @@ Detail the concrete results of this decision:
 | :--- | :--- | :--- |
 | **Visual Diagrams & Topologies** | Embedding Mermaid flowcharts, box-and-wire topologies, or composition roots in the ADR. | Keep the ADR purely declarative text. Put structural blueprints and diagrams in `docs/architecture/<subsystem>.md`. |
 | **Lazy ADR Delegation / Superseded Links** | Citing `"follow ADR-XXX"` instead of stating the rule natively in `docs/architecture/`, or leaving links pointing to `superseded`/`deprecated` ADRs. | State active rules natively (`A1..An`) in `docs/architecture/`, link only to `accepted` ADRs for rationale, and update links when superseding. |
+| **PR / Git-Diff Changelog** | Listing deleted files, removed symbols, or line-count deltas inside the ADR body. | Record enduring architectural invariants only; deleted files and diff stats belong in git commits and PR descriptions. |
 | **Alternatives Matrices** | Including full pros/cons tables of rejected tools (e.g., MongoDB vs PostgreSQL). | Keep the ADR focused purely on the selected architecture. Move comparisons to the Technical Design. |
 | **Chronological Journaling** | "On Monday we thought X, then the team lead suggested Y, so on Tuesday we agreed on Z." | Delete the journal. State only the current authoritative decision. Provenance belongs in git commit logs. |
 | **Zombie Comparisons** | Contrasting every single sentence against legacy behavior. | Describe the target state directly as positive invariant behavior. |
@@ -159,7 +161,8 @@ Before committing any ADR, verify against this checklist:
 - [ ] **Solely Final Decision**: Does the ADR omit debate history, pros/cons tables, and rejected options?
 - [ ] **Pure Text Policy**: Does the ADR omit Mermaid diagrams, visual topologies, and composition tables?
 - [ ] **One-Way Dependency & Plain-Prose Subsystems**: Does the ADR name affected subsystems in plain prose without linking mutable `docs/architecture/` file paths?
-- [ ] **Authorized Source, Pure Supersession & Lifecycle**: Is the ADR `3–6 KB` (1–2 pages), single-decision, either evidence-proven (post-Gate 2 / spike / brownfield recovery) or operator-initiated pre-build with explicit provenance, using merge-ready `status: "accepted"` + truthful `verified` (`process:gate-1`; no `proposed`, no forged `human:<id>`), with zero `amends`/`amended_by` fields and superseded IDs strictly in YAML frontmatter?
+- [ ] **Authorized Source, Ceiling-Only Length & Lifecycle**: Is the ADR `<= 6 KB` (not padded, zero deletion/PR changelog), single-decision, either evidence-proven (post-Gate 2 / spike / brownfield recovery) or operator-initiated pre-build with explicit provenance, using merge-ready `status: "accepted"` + truthful `verified` (`process:gate-1`; no `proposed`, no forged `human:<id>`), with zero `amends`/`amended_by` fields and superseded IDs strictly in YAML frontmatter?
+- [ ] **Self-Contained Supersession & Corpus Sweep**: If superseding, does the ADR restate all surviving rules standalone (string or list `supersedes:` in YAML only), and did a pre-draft `grep` sweep clear conflicting `accepted` ADRs and traced living docs?
 - [ ] **OKF v0.2 Frontmatter & Single-Source Status**: Does the ADR include required frontmatter (`type`, `title`, `description`, `status`, `generated`, `verified`) without redundant `## Status`, `Status:`, or `Date:` body lines?
 - [ ] **Active Voice**: Are decisions expressed as direct, positive system behaviors?
 - [ ] **Numbering**: Is the sequential ID correct and non-colliding?
