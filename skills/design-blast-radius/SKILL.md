@@ -53,7 +53,12 @@ Score every rule and invariant against the 8 code-explosion multipliers:
 
 ### Pass 3 — Capability Inventory, Attribution Table & Pareto Callout
 
-First, emit a concise **Capability Inventory** listing every user-facing capability as **`Added`**, **`Improved`**, or **`Affected`** in plain English (with mapped rules, rough LOC band, and an explicit operator question such as *"Already covered by another tool, or defer to a future proposal?"*). Because the LLM cannot see the operator's full external workflow, this surface lets the operator drop, delegate, or defer whole capabilities directly.
+First, emit a concise **Capability Inventory** listing every user-facing capability (`C1..Cn`) as **`Added`**, **`Improved`**, or **`Affected`** in plain English (with mapped rules, rough LOC band, and an explicit operator question such as *"Already covered by another tool, or defer to a future proposal?"*). Because the LLM cannot see the operator's full external workflow, this surface lets the operator drop, delegate, or defer whole capabilities directly.
+
+Alongside the inventory, analyze two distinct dependency axes between capabilities (emitting a compact Mermaid `flowchart TD` when `>= 3` capabilities exist) and call out pure-leaf candidates (zero incoming `Requires` and weak/no `Value Coupling`) as the cleanest cuts:
+
+- **Build Dependency (`Requires`, solid `-->`):** Capability A literally cannot function without B (cutting B forces cutting A).
+- **Value Coupling (`Pairs with` / `Amplifies`, dashed `-.->`):** Capability A builds and runs without B, but loses major usefulness or introduces workflow friction unless paired with B (cutting B is safe only if another tool or habit fills the gap).
 
 Then attribute projected cost back to individual rules and invariants (not just one grand total):
 
@@ -93,9 +98,19 @@ Recompute the attribution table live as the operator accepts, rejects, or adjust
 
 #### Capability Inventory (Operator Cut / Delegate / Defer Check)
 
-| Capability (Plain English) | Change | Rules / Invariants | Est. Band | Already Covered Elsewhere / Defer? |
-| :--- | :--- | :--- | :--- | :--- |
-| `<e.g., Line-by-line diff viewer>` | `Added` | `R4` | `L–XL` | `<e.g., Covered by GitHub PR page? Drop/Defer?>` |
+| ID & Capability (Plain English) | Change | Rules / Invariants | Est. Band | Requires (Build) | Pairs With / Amplifies (Value) | Already Covered Elsewhere / Defer? |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `C1`: `<e.g., Line-by-line diff viewer>` | `Added` | `R4` | `L–XL` | `C0` | `none` | `<e.g., Covered by GitHub PR page? Drop/Defer?>` |
+
+#### Capability Dependencies (`-->` Requires | `-.->` Pairs With / Amplifies)
+
+```mermaid
+flowchart TD
+    C1["C1: <short label>"] --> C0["C0: <foundation>"]
+    C2["C2: <short label>"] -. "pairs with" .-> C3["C3: <complement>"]
+```
+
+*(Cleanest cuts: pure leaves with zero incoming `Requires` and weak/no `Value Coupling`.)*
 
 | Rule / Invariant | Subsystems | Hot Files (`>800L`) | Multipliers Hit | Est. Band (Prod + Test) | Share | Trade-off Flag |
 | :--- | :--- | :--- | :--- | :--- | ---: | :--- |
@@ -119,6 +134,7 @@ Recompute the attribution table live as the operator accepts, rejects, or adjust
 - [ ] At least 1–2 calibration peer modules/PRs from the same repo anchor the LOC bands.
 - [ ] All 8 complexity multipliers were checked (including missing primitives/cross-platform gaps, stateful UI/E2E fan-out, and the `~1.0–1.5x` test overhead multiplier).
 - [ ] Plain-English Capability Inventory lists every `Added` / `Improved` / `Affected` user-facing capability with an operator cut/delegate/defer prompt.
+- [ ] Capabilities distinguish **Build Dependency (`Requires`, `-->`)** vs. **Value Coupling (`Pairs with` / `Amplifies`, `-.->`)** (with a Mermaid `flowchart TD` when `>= 3` capabilities exist) and identify safe cuttable leaves.
 - [ ] Late defensive additions or edge-case rules pushing scope into `L`/`XL` are explicitly flagged as trade-off candidates.
 - [ ] Whole-capability `Drop / Delegate / Defer` (`Lever 0`) was evaluated first for every `L`/`XL` item (or marked `"N/A — core/unique"` so the operator can still override).
 - [ ] Top 2–3 Pareto cost drivers and Levers 0/A/B/C are presented for every `L`/`XL` or over-budget item.
