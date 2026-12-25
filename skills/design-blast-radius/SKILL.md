@@ -1,13 +1,13 @@
 ---
 name: design-blast-radius
-description: "Estimates implementation blast radius from requirement specs, architecture designs, RFCs, or spec PR drafts against the real codebase before coding, surfacing Added/Improved/Affected user-facing capabilities and attributing projected subsystems, hot-file churn, complexity multipliers, and LOC bands back to individual rules and invariants so the operator can drop, delegate, defer, relax, or stack scope into reviewable PRs. Supports --browser mode to generate an interactive local HTML scope simulator with clickable Keep/Drop/Defer toggles, a live Build-vs-Value SVG dependency graph, and real-time review budget calculation."
+description: "Estimates implementation blast radius from requirement specs, architecture designs, RFCs, or spec PR drafts against the real codebase before coding, surfacing Added/Improved/Affected user-facing capabilities, an Affected Subsystems Impact table (existing modified vs. minimal-hook/visibility-only vs. new isolated) flagging unexpected boundary leaks reviewers may reject, and attributing hot-file churn, complexity multipliers, and LOC bands back to individual rules and invariants so the operator can drop, delegate, defer, relax, or stack scope into reviewable PRs. Supports --browser mode to generate an interactive local HTML scope simulator with clickable Keep/Drop/Defer toggles, a live Build-vs-Value SVG dependency graph, and real-time review budget calculation."
 ---
 
 # Design Blast Radius
 
 Pre-code, read-only skill that prices requirement rules (`R1..Rn`) and architectural invariants (`A1..An`) against the actual target codebase **before** implementation begins.
 
-**Core question:** *What user-facing capabilities does this spec add, improve, or affect, which 20% of rules drive 80% of the projected diff, and what can we drop/delegate, defer to a future proposal, relax, or stack before writing code?*
+**Core question:** *What user-facing capabilities does this spec add, improve, or affect; which exact subsystems are touched (and will any cross-boundary touch surprise reviewers?); which 20% of rules drive 80% of the projected diff; and what can we drop/delegate, defer to a future proposal, relax, or stack before writing code?*
 
 ## When to Use
 
@@ -52,7 +52,7 @@ Score every rule and invariant against the 8 code-explosion multipliers:
 7. **Missing primitive / cross-platform gap:** Required capabilities (Git, diffing, file watching, embedded DB/persistence) are absent from `Cargo.toml`/`package.json`, or Unix + Windows parity is active (`libc` + `windows-sys`, path/permission semantics).
 8. **Stateful frontend & E2E fan-out:** Expands a minimal UI (e.g., a few-hundred-line vanilla JS/CSS layer) into multi-mode views, DOM state/scroll preservation, inline editors, live sync, and corresponding browser E2E suites (e.g., Playwright).
 
-### Pass 3 — Capability Inventory, Attribution Table & Pareto Callout
+### Pass 3 — Capability Inventory, Affected Subsystems, Attribution Table & Pareto Callout
 
 First, emit a concise **Capability Inventory** listing every user-facing capability (`C1..Cn`) as **`Added`**, **`Improved`**, or **`Affected`** in plain English (with mapped rules, rough LOC band, and an explicit operator question such as *"Already covered by another tool, or defer to a future proposal?"*). Because the LLM cannot see the operator's full external workflow, this surface lets the operator drop, delegate, or defer whole capabilities directly.
 
@@ -60,6 +60,8 @@ Alongside the inventory, analyze two distinct dependency axes between capabiliti
 
 - **Build Dependency (`Requires`, solid `-->`):** Capability A literally cannot function without B (cutting B forces cutting A).
 - **Value Coupling (`Pairs with` / `Amplifies`, dashed `-.->`):** Capability A builds and runs without B, but loses major usefulness or introduces workflow friction unless paired with B (cutting B is safe only if another tool or habit fills the gap).
+
+Next, emit an **Affected Subsystems Impact** table whose row count matches the exact subsystem count cited in the Verdict (never mismatch a summary count against finer internal sub-labels). For each top-level subsystem record: `#`, `Subsystem`, `Status` (`Existing (Modified)` | `Existing (Minimal Hook / Visibility-Only)` | `New (Isolated)`), `Exact Files Touched / Added` (with `wc -l` on existing files), `What Changes (and What Stays Untouched)`, and `Reviewer Friction / Boundary-Leak Risk` — explicitly flagging unexpected edits to sensitive or unrelated shared subsystems (e.g., a gateway, shared dispatcher, or sibling service) that reviewers are likely to push back on. Follow it with a 1-line **Isolation Takeaway** estimating what % of the projected diff sits in new isolated files vs. existing modified subsystems.
 
 Then attribute projected cost back to individual rules and invariants (not just one grand total):
 
@@ -97,7 +99,7 @@ When invoked with `--browser` (or when the operator asks for an interactive HTML
    - **Quick presets & live budget meter:** Recompute min–max LOC, % saved vs. baseline, active subsystems, and recommended stacked-PR count (`<= 1,500 LOC/PR`) in real time.
    - **Interactive SVG dependency graph:** Render solid `-->` arrows for **Build Dependency (`Requires`)** (auto-flagging broken dependents when a prerequisite is dropped/deferred) and dashed `-.->` arrows for **Value Coupling (`Pairs with` / `Amplifies`)** (showing an amber value-reduction warning when a partner is cut). Clicking a node highlights its edges and focuses its card.
    - **Capability cards (`C1..Cn`) + Lever A/B toggles:** Clickable `Keep` / `Drop / Delegate` / `Defer to Proposal` controls plus rule/boundary trim toggles showing live warnings and savings.
-   - **Hot-files table & one-click `Copy Decision`:** Cite real `wc -l` counts and export a crisp paste-back summary (`Keep`, `Drop/Delegate`, `Defer to Proposal`, `Levers`, `Stack`) for chat.
+   - **Affected subsystems, hot-files table & one-click `Copy Decision`:** Show a live **Affected Subsystems** impact breakdown (existing modified vs. minimal-hook vs. new isolated, flagging unexpected boundary-leak warnings as capabilities/levers toggle) alongside hot files with real `wc -l` counts, and export a crisp paste-back summary (`Keep`, `Drop/Delegate`, `Defer to Proposal`, `Levers`, `Stack`) for chat.
 4. Extract the inline `<script>` block to a temporary `.js` file, run `node --check`, delete the temporary `.js` file, and open the HTML file via `xdg-open`, `open`, or browser MCP (degrading gracefully with the `file://` link when headless).
 
 ## Output Template (Chat & PR Description)
@@ -126,6 +128,15 @@ flowchart TD
 
 *(Cleanest cuts: pure leaves with zero incoming `Requires` and weak/no `Value Coupling`.)*
 
+#### Affected Subsystems Impact (Boundary-Leak & Reviewer-Friction Check)
+
+| # | Subsystem | Status | Exact Files Touched / Added | What Changes (and What Stays Untouched) | Reviewer Friction / Boundary-Leak Risk |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | `<e.g., Shared Gateway>` | `Existing (Modified)` | `<gateway.rs>` (`<N>L`) | `<what changes; untouched sibling files>` | `High — unexpected boundary leak (e.g., UDS feature touching DoIP gateway)` |
+| **2** | `<e.g., Feature Core>` | `New (Isolated)` | `<N> new files in <dir>/` | `<owned domain logic>` | `Low — isolated` |
+
+*(Isolation Takeaway: ~<X>% of projected diff lives in new isolated files; <Y> existing subsystem(s) take meaningful logic edits.)*
+
 | Rule / Invariant | Subsystems | Hot Files (`>800L`) | Multipliers Hit | Est. Band (Prod + Test) | Share | Trade-off Flag |
 | :--- | :--- | :--- | :--- | :--- | ---: | :--- |
 | `R1` + `A4` | `<subsys>` | `<file>` (`<N>L`) | Cross-subsys, Barrier | `XL (>1,500L)` | `~30%` | `Candidate` |
@@ -149,6 +160,7 @@ flowchart TD
 - [ ] All 8 complexity multipliers were checked (including missing primitives/cross-platform gaps, stateful UI/E2E fan-out, and the `~1.0–1.5x` test overhead multiplier).
 - [ ] Plain-English Capability Inventory lists every `Added` / `Improved` / `Affected` user-facing capability with an operator cut/delegate/defer prompt.
 - [ ] Capabilities distinguish **Build Dependency (`Requires`, `-->`)** vs. **Value Coupling (`Pairs with` / `Amplifies`, `-.->`)** (with a Mermaid `flowchart TD` when `>= 3` capabilities exist) and identify safe cuttable leaves.
+- [ ] **Affected Subsystems Impact** table matches the exact subsystem count in the Verdict, separates `Existing (Modified)` / `Existing (Minimal Hook / Visibility-Only)` / `New (Isolated)`, lists exact files and untouched neighbors, gives the 1-line isolation takeaway, and flags unexpected cross-boundary touches reviewers may reject.
 - [ ] Late defensive additions or edge-case rules pushing scope into `L`/`XL` are explicitly flagged as trade-off candidates.
 - [ ] Whole-capability `Drop / Delegate / Defer` (`Lever 0`) was evaluated first for every `L`/`XL` item (or marked `"N/A — core/unique"` so the operator can still override).
 - [ ] Top 2–3 Pareto cost drivers and Levers 0/A/B/C are presented for every `L`/`XL` or over-budget item.
