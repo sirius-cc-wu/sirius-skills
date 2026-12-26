@@ -122,8 +122,8 @@ When invoked with `--browser` (or when the operator asks for an interactive HTML
 
 ```mermaid
 flowchart TD
-    C1["C1: <short label>"] --> C0["C0: <foundation>"]
-    C2["C2: <short label>"] -. "pairs with" .-> C3["C3: <complement>"]
+    C1["C1: Short label"] --> C0["C0: Foundation"]
+    C2["C2: Short label"] -. "pairs with" .-> C3["C3: Complement"]
 ```
 
 *(Cleanest cuts: pure leaves with zero incoming `Requires` and weak/no `Value Coupling`.)*
