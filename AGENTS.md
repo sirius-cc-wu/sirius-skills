@@ -93,6 +93,10 @@ Before changing behavior, read the nearest `README.md`, `SKILL.md`, and nested
 folder should contain its required `SKILL.md` and only the scripts, references,
 or assets that the skill needs.
 
+When creating, adopting, adapting, or refactoring any skill, follow
+`skills/skill-design/SKILL.md` (including an adversarial dry run and post-write
+Coupling & Ablation Audit).
+
 Use `package.json` scripts via Bun:
 
 - `bun run validate` — validates all discovered skills, specialist contracts,

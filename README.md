@@ -37,6 +37,7 @@ A pure collection of self-contained agent skills (`skills/<name>/SKILL.md`), syn
 - [`how`](skills/how/SKILL.md) — Subsystem architecture onboarding and runtime call-flow walkthroughs.
 - [`why`](skills/why/SKILL.md) — Evidence-cited historical intent archaeology and constraint extraction.
 - [`teach`](skills/teach/SKILL.md) — Progressive mental-model explanations and interactive HTML/SVG labs.
+- [`in-your-own-words`](skills/in-your-own-words/SKILL.md) — Single-turn, non-parroted playback of goals, underlying problem, scope, and assumptions before starting.
 - [`bro`](skills/bro/SKILL.md) — Plain, jargon-free spoken restatement that preserves every constraint and number.
 - [`ketchup`](skills/ketchup/SKILL.md) — Read-only delta catch-up digest with human-only decision items.
 - [`walkthrough-me`](skills/walkthrough-me/SKILL.md) — Interactive, checkpointed tours of PRs, commits, or local diffs.
@@ -75,7 +76,7 @@ A pure collection of self-contained agent skills (`skills/<name>/SKILL.md`), syn
 
 ### Open-Source Skill Collections
 - **Addy Osmani** — [`agent-skills`](https://github.com/addyosmani/agent-skills): inspired and supplied adapted skills including `interview-me`, `api-and-interface-design`, `doubt-driven-development`, `planning-and-task-breakdown`, `code-review-and-quality`, `deprecation-and-migration`, `performance-optimization`, `frontend-ui-engineering`, and `browser-testing-with-devtools`.
-- **Lauren Tan (`@poteto`)** — [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) in `cursor/plugins`: inspired and supplied adapted skills including `arena`, `bro`, `correct`, `create-verification-harness`, `how`, `ketchup`, `maintain-verification-harness`, `prototype-spike`, `reflect`, `teach`, and `why`.
+- **Lauren Tan (`@poteto`)** — [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) in `cursor/plugins`: inspired and supplied adapted skills including `arena`, `bro`, `correct`, `create-verification-harness`, `how`, `in-your-own-words`, `ketchup`, `maintain-verification-harness`, `prototype-spike`, `reflect`, `teach`, and `why`.
 - **Kunchenguid** — [`vision`](https://github.com/kunchenguid/vision): evidence-backed vision drafting and accept-or-resist criteria adapted in `vision`.
 
 ### Books & Authors Distilled
