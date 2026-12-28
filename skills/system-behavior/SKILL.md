@@ -14,11 +14,19 @@ Start with a selected use-case path, a defined system boundary, and the relevant
 3. Name input events as operations at the intent level, with meaningful parameters: `borrowItem(itemId)` rather than `scanBarcode()` unless scanning itself is the domain operation.
 4. Draw the system as one black-box participant in a system sequence diagram (SSD). Include supporting external systems when their interaction matters. Do not open the box into controllers, services, or databases.
 5. Show repetition, significant conditions, and results needed to understand the chosen path. Model important alternate paths separately or with readable fragments.
-6. When legal event order is governed by observable states (e.g., idle, active, draining, failed, or session/supervision lifecycles), add a focused black-box state lifecycle diagram (`stateDiagram-v2`) showing only external states, triggering commands/events, and observable guards—never internal mutexes, threads, or implementation enums.
+6. Draw a focused black-box state lifecycle diagram per stateful domain entity whenever the trigger in **Draw black-box state lifecycle diagrams** below is met.
 7. Define ambiguous parameter types, formats, units, and returned values lazily in `docs/glossary.md` (or `docs/glossary/<context>.md`) per `model-discovery` (`references/glossary-format.md`) when shared across documents or contexts.
 - When rendering the SSD as a Mermaid `sequenceDiagram`, never use semicolons (`;`) inside `Note` or message lines (Mermaid treats `;` as a statement delimiter), and omit double quotes (`"..."`) and arrow tokens (`->`, `-->`) from `participant X as ...` aliases and message labels.
 
 The SSD identifies a system interface. Its `System` lifeline does not require a software class named `System` or a single implementation object responsible for all operations.
+
+## Draw black-box state lifecycle diagrams
+
+- **Required trigger:** Add one focused black-box state lifecycle diagram per stateful domain entity whenever requirements define **>= 3 observable states** (for example, `Unreviewed` / `Reviewed` / `Updated`, `draft` / `published` / `resolved`, or `waiting` / `completed` / `dismissed`) **or** **explicit transition guards, illegal-transition rules, or orthogonal flags** (for example, `orphaned` or a branch-frozen read-only lock). Skip trivial 2-state on/off toggles with no illegal transitions.
+- **Operator's words and black-box boundary:** Label states and transition arrows in the human or external actor's own words (what the actor sees or triggers)—never internal structs, mutexes, threads, or implementation enums.
+- **Readability budget:** Keep each diagram focused (aim for `<= 20` transitions). Draw one small diagram per stateful entity (separate orthogonal flags cleanly instead of building one tangled megachart) and place it beside its governing rule or in a dedicated Lifecycle section above the rules.
+- **Renderer choice:** Use Mermaid `stateDiagram-v2` for clean linear or branching lifecycles; prefer fenced `plantuml` (`hide empty description`) when self-loops, multi-edge labels, or guard notes collide in Mermaid's layout.
+- **Diagram-prose parity:** Every state, guard, and transition shown must match a prescriptive rule or example, and every illegal transition or orthogonal flag must trace to a rule.
 
 ## Add contracts selectively
 
