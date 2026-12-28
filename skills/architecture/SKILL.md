@@ -11,6 +11,8 @@ Start with significant scenarios, quality requirements, constraints, existing `a
 
 For each influential factor, record its source, measurable response, conditions, variation, impact, priority, and uncertainty. Distinguish variation already required from a plausible future evolution point. Do not protect every imaginable change.
 
+- **Subdomain investment filter (Core / Supporting / Generic):** Invest deep domain modeling and custom abstractions only in **Core** subdomains that differentiate the system. Keep **Supporting** subdomains simple and direct, and reuse or buy off-the-shelf solutions for **Generic** concerns.
+
 Convert vague goals into testable questions. For example, “fast checkout” needs a workload, measurement boundary, and response target. If a target is unavailable, propose one as an assumption for review rather than attributing it to stakeholders.
 
 Compare candidate solutions against the factors. Record the decision, alternatives, rationale, consequences, and an experiment or observation that could falsify it. Respect fixed constraints first, then business goals, then other preferences. Architectural work during elaboration includes executable tests of risky decisions.
@@ -24,6 +26,8 @@ Compare candidate solutions against the factors. Record the decision, alternativ
 - Identify package cycles. Consider regrouping strongly related types or extracting a genuinely stable interface to break a harmful cycle.
 - Group types that collaborate or change together. Place reusable abstractions where their dependents do not inherit unrelated volatile dependencies.
 - Avoid introducing remote calls, independently deployed services, or a new persistence framework merely to implement a logical layer.
+- **Deep modules over shallow wrappers:** Prefer deep modules (simple, narrow public interfaces hiding substantial complexity) over shallow pass-through wrappers whose interface is nearly as complex as their implementation.
+- **Pull complexity downward & define errors out of existence:** Absorb unavoidable complexity inside the owning module rather than leaking coordination knobs onto callers, and shape APIs so impossible edge-case errors disappear instead of multiplying caller error branches.
 
 Read [architecture views and factors](references/views-and-factors.md) for documentation structure and quality scenarios.
 
@@ -44,4 +48,4 @@ Preserve the distinction between a logical layer, an operating-system process, a
 
 ## Source
 
-Distilled and paraphrased from Larman, *Applying UML and Patterns*, third edition, chapters 13, 17, 25, 33–34, 36–37, and 39; supplied PDF pp. 313–335, 734–780, 819–832, and 869–888. Page positions are 1-based. Decision-record and implementation-validation wording is a practical adaptation of technical memos and executable architectural investigation.
+Distilled and paraphrased from Larman, *Applying UML and Patterns*, third edition, chapters 13, 17, 25, 33–34, 36–37, and 39; supplied PDF pp. 313–335, 734–780, 819–832, and 869–888. Page positions are 1-based. Deep-module, complexity-downward, and error-elimination heuristics draw from Ousterhout, *A Philosophy of Software Design* (2nd ed.); the Core/Supporting/Generic investment filter draws from Khononov, *Learning Domain-Driven Design*. Decision-record and implementation-validation wording is a practical adaptation of technical memos and executable architectural investigation.
