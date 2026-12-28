@@ -24,8 +24,8 @@ The SSD identifies a system interface. Its `System` lifeline does not require a 
 
 - **Required trigger:** Add one focused black-box state lifecycle diagram per stateful domain entity whenever requirements define **>= 3 observable states** (for example, `Unreviewed` / `Reviewed` / `Updated`, `draft` / `published` / `resolved`, or `waiting` / `completed` / `dismissed`) **or** **explicit transition guards, illegal-transition rules, or orthogonal flags** (for example, `orphaned` or a branch-frozen read-only lock). Skip trivial 2-state on/off toggles with no illegal transitions.
 - **Operator's words and black-box boundary:** Label states and transition arrows in the human or external actor's own words (what the actor sees or triggers)—never internal structs, mutexes, threads, or implementation enums.
-- **Readability budget:** Keep each diagram focused (aim for `<= 20` transitions). Draw one small diagram per stateful entity (separate orthogonal flags cleanly instead of building one tangled megachart) and place it beside its governing rule or in a dedicated Lifecycle section above the rules.
-- **Renderer choice:** Use Mermaid `stateDiagram-v2` for clean linear or branching lifecycles; prefer fenced `plantuml` (`hide empty description`) when self-loops, multi-edge labels, or guard notes collide in Mermaid's layout.
+- **Readability budget:** Keep each diagram focused (aim for `<= 20` transitions). Draw one small diagram per stateful entity (separate orthogonal flags cleanly instead of building one tangled megachart) and inline it at the top of its governing rule section by default (since rules are primary and diagrams serve human understanding of those rules; group in a dedicated Lifecycle section only when a single diagram spans multiple rules equally).
+- **Renderer choice:** Use Mermaid `stateDiagram-v2` for clean linear or branching lifecycles; prefer fenced `plantuml` (`hide empty description`) when self-loops, multi-edge labels, or guard notes collide in Mermaid's layout, escaping repeated `--` CLI flags as `~--` so PlantUML Creole does not render strikethrough.
 - **Diagram-prose parity:** Every state, guard, and transition shown must match a prescriptive rule or example, and every illegal transition or orthogonal flag must trace to a rule.
 
 ## Add contracts selectively
@@ -49,7 +49,7 @@ If a contract discovers a missing concept or relationship, revise the domain mod
 
 ## Deliver and review
 
-Provide the SSD, any focused black-box state lifecycle diagram, necessary contracts, and any newly exposed requirement questions. Trace each event back to the scenario and each postcondition to a domain concept. Walk a concrete before/after state through the contract and confirm that identities, links, and relevant invariants agree.
+Provide the SSD, any focused black-box state lifecycle diagram, necessary contracts, and any newly exposed requirement questions. Inside a requirements spec, place SSDs and any selective operation contracts above the prescriptive rules and acceptance examples (map before the law), and inline each focused state lifecycle diagram at the top of its governing rule section. Trace each event back to the scenario and each postcondition to a domain concept. Walk a concrete before/after state through the contract and confirm that identities, links, and relevant invariants agree.
 
 Read [worked contract](references/worked-contract.md) for an example and common omissions.
 

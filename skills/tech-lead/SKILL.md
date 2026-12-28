@@ -114,6 +114,12 @@ At an applicable Gate 1 that has not been bypassed under existing policy, check 
 - **Review Bookmark:** During multi-rule or multi-turn HIL reviews, maintain a 1-line Review Bookmark so the operator can resume cleanly across turns or pair with `ketchup` after stepping away:
   - `Reviewed <range> | In progress <section> | Unread <range> | Touched since review: <normative|examples only|none>`
 
+### 4. Spec ID Conventions (with Repo AGENTS.md Override)
+- Unless the target repository's `AGENTS.md` defines a `## Spec ID Conventions` section (which takes precedence for that repo, including official `<SUB>` subsystem codes), apply:
+  - **Cross-doc contracts:** Requirements rules `R1..Rn` (single spec) or `R-<SUB>-1..n` (multi-spec cross-referenced, e.g., `R-DK-1`); Architecture rules `A1..An` or `A-<SUB>-1..n`; ADRs `ADR-001..` (global sequential).
+  - **Doc-local / rule-local aids (no subsystem tag):** `SSD-1..n`, `OC-1..n`, and `Ex 1.1..` (scoped inside its parent rule).
+- Never invent single-letter subsystem aliases (e.g., `D1`), never use `R*` inside `docs/architecture/`, and never copy non-conforming legacy prefixes from older docs when authoring new specs.
+
 ---
 
 ## Workflow
