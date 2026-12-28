@@ -24,6 +24,7 @@
      - **Strict Invariance Mandate:** Emitted outputs and characterization tests must remain 100% identical; zero behavior drift.
      - Subject every slice to Gate 2 dual-lane qualification via the host's configured reviewer lanes with a binary `VERIFIED` requirement.
      - Bottom-up squash merge into `main`, prune worktree, and advance to the next slice.
+     - After each merged slice, run the post-merge 3-lens smell triage per Cross-Cutting Practice #5 in [SKILL.md](../SKILL.md) (fast-exiting once clean).
 
 4. **Sequencing Doctrine: The Two-Gear Refactoring Engine**
    - **Post-Milestone Consolidation (Feature Recently Landed):** Execute **Mode A → Mode B (Bottom-Up)**. Clear local clutter first to reveal true architectural seams safely.
