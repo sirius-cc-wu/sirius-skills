@@ -1,6 +1,6 @@
 ---
 name: event-storming
-description: Discover asynchronous, concurrent, and multi-actor domain behavior by mapping chronological Domain Events, Commands, Actors, Policies, Read Models, and Hotspots. Use when linear feature-mapping breaks down across async workflows, supervision lifecycles, or multi-ECU/protocol interactions before writing rules or architecture.
+description: Discover asynchronous, concurrent, and multi-actor domain behavior by mapping chronological Domain Events, Commands, Actors, Policies, Read Models, and Hotspots. Use when sequential SSD flows break down across async workflows, supervision lifecycles, or multi-ECU/protocol interactions before writing rules or architecture.
 ---
 
 # Event Storming
@@ -10,7 +10,7 @@ description: Discover asynchronous, concurrent, and multi-actor domain behavior 
 | Technique | Primary Dimension | Best Suited For |
 | :--- | :--- | :--- |
 | **`event-storming`** | **Concurrent Events & Policies** | Async workflows, supervision lifecycles, multi-actor or multi-ECU/protocol interactions. |
-| **`feature-mapping`** | **Flow / Temporal Progression** | Linear multi-step user journeys and sequential step variations. |
+| **`system-behavior`** | **Actor Boundaries & Lifecycles** | Sequential SSD flows across actors and black-box state lifecycle diagrams. |
 | **`example-mapping`** | **Rules & Constraints** | Dense business rules, boundary limits, and concrete acceptance examples (`R1..Rn`, `E1..En`). |
 
 ## Core Building Blocks

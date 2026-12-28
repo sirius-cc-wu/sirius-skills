@@ -1,6 +1,6 @@
 ---
 name: gherkin-formulation
-description: Formulate discovered examples and rules into clear, declarative, executable Gherkin specifications (Given-When-Then). Use after requirements discovery (Example Mapping or Feature Mapping) and before test automation or TDD implementation to create living documentation.
+description: Formulate discovered examples and rules into clear, declarative, executable Gherkin specifications (Given-When-Then). Use after requirements discovery (Example Mapping and optional system-behavior flows) and before test automation or TDD implementation to create living documentation.
 ---
 
 # Gherkin Formulation
@@ -94,7 +94,7 @@ Feature: Desktop Target Handoff
 
 These conventions adapt Gherkin formulation to an AI assistant:
 
-* **Require Prior Discovery:** Do not invent Gherkin scenarios from vacuum or raw specifications. Start from completed `example-mapping` or `feature-mapping` outputs.
+* **Require Prior Discovery:** Do not invent Gherkin scenarios from vacuum or raw specifications. Start from completed `example-mapping` outputs (and `system-behavior` flows where relevant).
 * **Purge Incidental Mechanics:** Automatically strip button clicks, CSS selectors, URL routing mechanics, or database column names unless the system under test is an HTTP router or database engine itself.
 * **Strict 1:1 Rule Mapping:** Structure `.feature` files using `Rule:` blocks that mirror the rules discovered in the discovery map.
 * **Downstream Handoff:**
