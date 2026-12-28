@@ -49,7 +49,7 @@ If a contract discovers a missing concept or relationship, revise the domain mod
 
 ## Deliver and review
 
-Provide the SSD, any focused black-box state lifecycle diagram, necessary contracts, and any newly exposed requirement questions. Trace each event back to the scenario and each postcondition to a domain concept. Walk a concrete before/after state through the contract and confirm that identities, links, and relevant invariants agree.
+Provide the SSD, any focused black-box state lifecycle diagram, necessary contracts, and any newly exposed requirement questions. Inside a requirements spec, place SSDs and any selective operation contracts above the prescriptive rules and acceptance examples (map before the law), and inline each focused state lifecycle diagram at the top of its governing rule section. Trace each event back to the scenario and each postcondition to a domain concept. Walk a concrete before/after state through the contract and confirm that identities, links, and relevant invariants agree.
 
 Read [worked contract](references/worked-contract.md) for an example and common omissions.
 
