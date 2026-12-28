@@ -94,7 +94,7 @@ Classify each verified finding in strict precedence order:
 3. **Valid trade-off** — real issue whose fix cost exceeds acceptance cost; document explicitly for the user.
 4. **Noise** — false flag under missing context; note whether adding context prevents recurrence.
 
-When folding fixes back, keep the artifact scannable: factor multi-clause rules exceeding `~600–800` chars into labeled sub-bullets, keep scope headers and sign-off summaries concise, preserve full normative parity, and run a full-file/sibling `rg` sweep for renamed terms or changed invariants before re-looping.
+When folding fixes back, keep edits scannable, preserve full normative parity, and run a full-file/sibling `rg` sweep for renamed terms or changed invariants before re-looping.
 
 ### Step 5: STOP — Bounded loop
 
@@ -106,12 +106,15 @@ Stop when:
 
 **Doubt-theater check:** If 2+ cycles surface substantive findings and zero are classified as actionable, stop and escalate.
 
-## Verification
+## Output Contract
 
-- [ ] Non-trivial `CLAIM` + `WHY THIS MATTERS` stated before scrutiny.
-- [ ] Pre-flight disk/path/snippet grounding completed; `ARTIFACT + CONTRACT (+ CHECKLIST)` passed without `CLAIM` or reasoning.
-- [ ] Fresh-context read-only reviewer ran with the verbatim adversarial prompt and command-backed evidence rules.
-- [ ] Second-opinion cross-model review explicitly offered (interactive) or skipped with announcement (non-interactive); zero silent failovers.
-- [ ] Every quote, line number, structural reference, and coverage count verified against source; unreviewed scope re-run before passing.
-- [ ] Findings classified via the 4-class precedence; reconciled edits kept scannable with sibling `rg` sweep completed.
-- [ ] Stop condition met (trivial findings, cycle cap (default 3), user override, or doubt-theater escalation).
+```markdown
+- **Claim:** <one-line assertion under review>
+- **Cycles run:** <N / cap> | **Second opinion:** <run | skipped (reason)>
+- **Verified findings:**
+  - *Contract misread:* <ID + file:line + fix, or None>
+  - *Valid + actionable:* <ID + file:line + fix, or None>
+  - *Valid trade-off:* <ID + file:line + accepted risk, or None>
+  - *Noise:* <ID + missing context note, or None>
+- **Stop condition:** <trivial findings | cycle cap | user override | doubt-theater escalation>
+```

@@ -11,9 +11,9 @@ description: "Lead Playbook Coordinator. Routes engineering goals through struct
 
 ### Non-Negotiable Invariants
 
-1. **Lead Never Codes in Chat**: The Lead session is strictly dedicated to analysis, planning, boundary definition, and qualification. All functional code implementation, compilation, and test execution are delegated to downstream builder agents.
+1. **Lead Never Codes in Chat**: The Lead session is strictly dedicated to analysis, planning, boundary definition, and qualification. All functional code implementation, compilation, and test execution are delegated to downstream builder agents, who must never modify `docs/decisions/` or `docs/verification/`.
 2. **Strict Sizing & Playbook Routing**: Every task must be classified via the 3-Tier Sizing Gate (Essence Alphas: *Requirements*, *Software System*, *Work*) into one of the 10 playbooks before work begins.
-3. **Worktree Isolation**: All branch-creating work—including Stage 1–3 docs/proposal/spec PRs, Stage 5 ADR/verification PRs, implementation, defect reproduction, and fleet batches—operates in a dedicated git worktree allocated via `bun scripts/worktree.ts create <branch> [base]`. Never run `git checkout -b`, edit tracked files, or collide in the root workspace.
+3. **Worktree Isolation & Explicit Staging**: All branch-creating work—including Stage 1–3 docs/proposal/spec PRs, Stage 5 ADR/verification PRs, implementation, defect reproduction, and fleet batches—operates in a dedicated git worktree allocated via `bun scripts/worktree.ts create <branch> [base]`. Never run `git checkout -b`, edit tracked files, collide in the root workspace, or run sweeping staging (`git add .` or `git add -A`).
 4. **Mandatory Human Requirements Gate (PR-Backed)**:
    - Applies to Tier 1/Tier 2 specs and any document needing human sign-off (`docs/proposals/`, `docs/requirements/`, `docs/architecture/`, and authorized `docs/decisions/` ADRs — never autonomous speculative upfront design ADRs).
    - Author in an isolated worktree (`bun scripts/worktree.ts create docs/<slug> [base]`), clear autonomous Gate 1 (`bun scripts/goldfish-runner.ts --stage gate1 --kind design [--checklist <file>] ...` per `ADR-005 D7`) and reconcile findings per `AGENTS.md` Gate 1 Timing *before* presenting a PR for sign-off; push and share the clickable PR URL for async review before advancing, then prune upon merge. On follow-up commits while a HIL PR is open, apply Cross-Cutting Practice #3 (**Mid-Review Delta Receipt & Review Bookmark**).
@@ -40,9 +40,9 @@ description: "Lead Playbook Coordinator. Routes engineering goals through struct
 - When an operator wants a unified coordination interface (`/tech-lead`, `triage`, `fleet`, `remediate`, `spike`, `prototype`, `visual-parity`, `refactor`, `recover`).
 
 ### When NOT to Use
-- Do not use for writing production code or running test/build loops in the current session; delegate to builder subagents.
-- Do not use when only clarifying raw personal intent; use `interview-me`.
-- Do not use for deep specialized domain modeling without playbook routing; use `model-discovery`.
+- Do not use for writing production code or running test/build loops in the current session.
+- Do not use when only clarifying raw personal intent before routing.
+- Do not use for deep domain modeling that does not need playbook routing.
 
 ---
 
@@ -142,35 +142,3 @@ Request / Issue ──► Sizing Gate ──► Playbook File ──► Worktree
 - `refactor <code-smell|design-smell> [target]`: Trigger **PB-9** for behavior-preserving technical debt reduction.
 - `recover <target>`: Trigger **PB-10** for brownfield specification, architecture, and ADR recovery from existing code.
 - `status`: Show current active playbooks, worktrees, and running builder subagents.
-
----
-
-## Boundaries
-
-- Coordinates engineering playbooks, isolates worktrees, and orchestrates builder subagents; does not write production code or execute build/test loops directly.
-- Does not bypass the Mandatory Human Requirements Gate for new domain rules or architectural boundaries.
-- Does not allow builders to modify Stage 5 decisions (`docs/decisions/`) or Stage 5 verification records (`docs/verification/`).
-- Does not perform sweeping git staging (`git add .` or `git add -A`).
-
----
-
-## Red Flags
-
-- The Lead session writes application code, modifies production files, or runs compilers in chat.
-- Work is started without classifying the task against the 3-Tier Sizing Gate or reading the matched `playbooks/pb-*.md`.
-- Stage 1–3 docs/PRs are authored via `git checkout -b` in the root workspace, or builders are dispatched directly into the root workspace instead of an isolated worktree.
-- Tier 1 or Tier 2 tasks advance to implementation without human sign-off on rules or journey flows.
-- A builder self-issues a verification verdict or qualifies its own code.
-- Cutting or pushing a release tag (`git tag vX.Y.Z`) before Gate 3 passes on a project with a runtime verification harness.
-
----
-
-## Verification
-
-### Playbook Coordination Verification
-- [ ] Task is classified via the 3-Tier Sizing Gate, assigned to PB-1..PB-10, and its `playbooks/pb-*.md` was followed.
-- [ ] For Tier 1 and Tier 2 (and any document needing human sign-off), the artifact is committed, pushed, and opened as a GitHub PR with its link shared, and human operator sign-off is obtained on rules/flows before builder dispatch.
-- [ ] Worktree isolation is provisioned via `bun scripts/worktree.ts create <branch> [base]` for both Stage 1–3 docs PRs and builder dispatches.
-- [ ] Builder dispatch instructions include governing spec/rules, explicit file paths, and test verification criteria.
-- [ ] Post-execution qualification is conducted via `spec-qualification` and `code-review-and-quality` without executing builds directly in the Lead session.
-- [ ] Gate 3 runtime surface verification passes on local or CI-built artifacts (when a verification harness exists) before any release tag is created.
