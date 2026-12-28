@@ -7,7 +7,7 @@ description: Design and refactor automated test suites to eliminate setup/framin
 
 ## Overview
 
-Automated tests must prove every contractual rule without turning into an unreadable wall of framing and setup ceremony. Grounded in Gerard Meszaros (*xUnit Test Patterns*), Nat Pryce (*Test Data Builders*), and Martin Fowler (*Refactoring*), this skill enforces one core discipline:
+Automated tests must prove every contractual rule without turning into an unreadable wall of framing and setup ceremony. Grounded in Gerard Meszaros (*xUnit Test Patterns*), Nat Pryce (*Test Data Builders*), Martin Fowler (*Refactoring*), Steve Freeman & Nat Pryce (*Growing Object-Oriented Software, Guided by Tests*), and Titus Winters et al. (*Software Engineering at Google*), this skill enforces one core discipline:
 
 > **Declarative *What*, Factored *How***: Each test case expresses observable *Given–When–Then* behavior; test drivers, data builders, and configurable fakes own transport framing, codec wiring, and fixture setup.
 
@@ -31,7 +31,7 @@ Raw test-to-production line ratio is **not** a quota or defect by itself—state
 
 ---
 
-## The 8 Core Test Design Rules (`T1`–`T8`)
+## The 9 Core Test Design Rules (`T1`–`T9`)
 
 ### `T1` — Rule of Three for Test Drivers & Fixtures
 Once **3 or more tests** repeat the same harness setup, duplex/socket wiring, frame encoding/decoding, or teardown sequence, extract a cohesive **Protocol Test Driver / Fixture** (e.g., `TestClient`, `TestConnectionFixture`) before adding test #4. Never copy-paste a 50+ line test merely to vary one input or assertion.
@@ -57,6 +57,9 @@ Never write runtime unit tests that merely assert a literal `const` equals itsel
 ### `T8` — Enduring Domain Names over Delivery & Process Labels
 Name test files, modules, fixtures, and test functions after the enduring domain concept or observable behavior they verify (e.g., `arrays.rs`, `loaded_array_and_clamp_pages_are_wx_compliant`, `nanast_array_and_clamp_invoke_zero_allocations`), never after ephemeral delivery or process labels (`slice_*`, `phase_*`, `sprint_*`, `task_*`, `finding_*`, `pr_*`, `issue_*`, or bare `r1`/`scenario_12` without a domain subject). Keep specification rule IDs, issue numbers, and review finding references in concise comments (e.g., `// REQ-NANAST-IR R8`) or qualification reports rather than permanent file or symbol names.
 
+### `T9` — Public-API Behavior & "Listen to the Tests"
+Verify observable behavior through public APIs and stable boundaries rather than interaction-checking internal collaborators (change-detector mocks break on behavior-preserving refactors). **Listen to the tests:** when a test still requires elaborate mocks, deep setup chains, or awkward wiring after extracting a driver (`T1`–`T3`), treat that friction as a production design smell (excess dependencies or a missing boundary) and improve the production seam rather than normalizing bloated tests.
+
 ---
 
 ## Test Smell Diagnostic Table
@@ -72,6 +75,7 @@ Name test files, modules, fixtures, and test functions after the enduring domain
 | `#[test]` asserting `const == literal` with zero runtime logic | *Tautological / Constant-Literal Test* | Verify through live behavioral tests, or pin with a 1-line compile-time `const` assert (`T7`). |
 | Test file, module, or function named after delivery milestone or review item (`slice_1a.rs`, `test_finding_2`, `test_pr_12`) | *Milestone / Process-Artifact Name* | Rename after the enduring domain concept or observable behavior; record spec/issue IDs in comments (`T8`). |
 | Tautological checks, mock-only assertions, or `#[cfg(test)]` in `src/` | *Vacuous Test* / *Test Logic in Production* | Assert observable domain outcomes; move hooks behind pure DI seams (`spec-qualification`). |
+| Elaborate mocks or fragile interaction checks breaking on pure refactors | *Change-Detector Mock* / *Awkward Setup Friction* | Assert public-API behavior and listen to setup friction to simplify the production seam (`T9`). |
 
 ---
 

@@ -76,6 +76,8 @@ Task 4: User can view task list (query + API + UI for list view)
 
 Each vertical slice delivers working, testable functionality.
 
+**Start with a Walking Skeleton (Slice 1):** Make the first vertical slice the thinnest end-to-end path wired across real boundaries (entry point → minimal domain → real output plus build and test check) so architecture, packaging, and verification prove themselves before subsequent slices add policy and edge cases.
+
 ### Step 4: Write Tasks
 
 Each task follows this structure, whether it lands in the markdown task list or as an item in an external tracker (see Output Files):

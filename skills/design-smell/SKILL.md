@@ -8,7 +8,7 @@ description: "Diagnose architectural, modularization, encapsulation, abstraction
 ## Overview
 
 Diagnose structural, modularization, encapsulation, abstraction, and hierarchy design smells across subsystems, packages, or component boundaries.
-Grounding in the taxonomy of Girish Suryanarayana, Ganesh Samarthyam, and Tushar Sharma (*Refactoring for Software Design Smells: Managing Technical Debt*).
+Grounding in the taxonomy of Girish Suryanarayana, Ganesh Samarthyam, and Tushar Sharma (*Refactoring for Software Design Smells: Managing Technical Debt*), with complexity and information-hiding checks from John Ousterhout (*A Philosophy of Software Design*).
 
 Identify structural pressures objectively and prescribe target architectural remedies ("Code Judo" moves) without modifying production code.
 
@@ -44,6 +44,8 @@ Read the [Design Smell Catalog](references/design-smell-catalog.md) for concrete
    - *Imperfect Abstraction*: Interfaces exposing operations misaligned with their named role, forcing callers into manual orchestration.
    - *Multifaceted Abstraction*: Components with multiple unrelated reasons to change (SRP violation, high fan-out).
    - *Duplicate Abstraction*: Parallel model hierarchies or duplicated domain representations across boundaries.
+   - *Shallow Module / Pass-Through Abstraction*: Interface nearly as complex as its implementation, or verbatim delegation layers adding indirection without hiding complexity.
+   - *Information Leakage*: Two modules secretly sharing format, protocol, or temporal ordering assumptions that break together when either changes.
 
 3. **Audit for Encapsulation Smells.**
    - *Leaky Encapsulation*: Exposing internal collections, locks, or database schemas directly through public interfaces.
@@ -64,7 +66,7 @@ Read the [Design Smell Catalog](references/design-smell-catalog.md) for concrete
 
 6. **Prescribe Architectural Remedies ("Code Judo").**
    - For each confirmed smell, formulate the simplest structural reframing that removes the complexity rather than shifting it around.
-   - Map each finding to a concrete remedy (e.g., Dependency Inversion, Vertical Slice Decomposition, Encapsulate Boundary, Discriminated Union Dispatch).
+   - Map each finding to a concrete remedy (e.g., Dependency Inversion, Vertical Slice Decomposition, Encapsulate Boundary, Discriminated Union Dispatch, Deepen Module / Define Errors Out of Existence — merging shallow pass-throughs, pulling complexity downward, or narrowing boundaries so illegal states disappear).
 
 7. **Synthesize the Design Smell Diagnostic.**
    - Prioritize findings by severity and blast radius: Presumptive Blockers (Modularization & Boundary leaks) $\to$ Abstraction & Hierarchy $\to$ Local coupling.
