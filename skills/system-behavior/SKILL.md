@@ -1,6 +1,6 @@
 ---
 name: system-behavior
-description: Derive black-box system sequence diagrams, black-box state lifecycle diagrams, and selective operation contracts from use-case scenarios. Use to clarify external system events and domain state changes before object design; not to specify internal service collaborations.
+description: Derive black-box system sequence diagrams, black-box state lifecycle diagrams, and optional selective operation contracts (linked to SSD arrows) from scenarios. Use to clarify external system events, observable lifecycles, and subtle multi-entity state changes before object design; not to catalog CRUD/CLI operations or specify internal service collaborations.
 ---
 
 # Specify the system boundary and observable effects
@@ -30,12 +30,14 @@ The SSD identifies a system interface. Its `System` lifeline does not require a 
 
 ## Add contracts selectively
 
-Write an operation contract when the scenario leaves subtle state changes unclear. Skip contracts whose effects are already obvious to the implementer from the requirements.
+**Omitting operation contracts is the default** when prescriptive rules and failing acceptance examples (`example-mapping`) already define observable behavior. Never build a full-API or full-CLI `OC-*` catalog that echoes startup, list, export, or single-entity CRUD rules.
+
+Write a selective operation contract (typically **0–2 per specification**) **only** when a single **SSD system operation** atomically mutates multiple domain entities or states and a compact before/after checklist clarifies invariants not obvious from one rule alone. Every contract **must** cross-reference its exact SSD and arrow, and the SSD arrow **must** tag that operation/contract ID (for example, `OC-1 resolve_card`).
 
 Use:
 
 - **Operation:** signature and parameter meanings.
-- **Cross-references:** use case and selected scenario.
+- **Cross-references:** owning SSD ID and arrow (plus governing rule IDs).
 - **Preconditions:** noteworthy facts assumed to hold before invocation.
 - **Postconditions:** domain-state changes true after successful completion.
 

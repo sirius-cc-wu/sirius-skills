@@ -16,11 +16,10 @@ A pure collection of self-contained agent skills (`skills/<name>/SKILL.md`), syn
 - [`vision`](skills/vision/SKILL.md) — Evidence-backed project vision, non-goals, and accept-or-resist criteria.
 - [`event-storming`](skills/event-storming/SKILL.md) — Concurrent, asynchronous, and multi-actor domain event discovery with policies and hotspots.
 - [`example-mapping`](skills/example-mapping/SKILL.md) — Story clarification into rules, concrete examples, and open questions.
-- [`feature-mapping`](skills/feature-mapping/SKILL.md) — Flow-based BDD discovery for multi-step workflows and variations.
 - [`gherkin-formulation`](skills/gherkin-formulation/SKILL.md) — Declarative Given-When-Then executable specifications.
 - [`model-discovery`](skills/model-discovery/SKILL.md) — Domain modeling through scenarios, expert language, and lazy glossaries.
 - [`context-mapping`](skills/context-mapping/SKILL.md) — Bounded context boundaries, team relationships, and integration strategies.
-- [`system-behavior`](skills/system-behavior/SKILL.md) — Black-box system sequence diagrams (SSDs) and operation contracts.
+- [`system-behavior`](skills/system-behavior/SKILL.md) — Black-box system sequence diagrams (SSDs), black-box state lifecycle diagrams, and strictly selective SSD-linked operation contracts.
 - [`specify-quality-constraints`](skills/specify-quality-constraints/SKILL.md) — Measurable quality requirements and binding constraints.
 
 ### Architecture, Design & Rust Systems
