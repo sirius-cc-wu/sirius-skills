@@ -97,9 +97,7 @@ These conventions adapt Gherkin formulation to an AI assistant:
 * **Require Prior Discovery:** Do not invent Gherkin scenarios from vacuum or raw specifications. Start from completed `example-mapping` outputs (and `system-behavior` flows where relevant).
 * **Purge Incidental Mechanics:** Automatically strip button clicks, CSS selectors, URL routing mechanics, or database column names unless the system under test is an HTTP router or database engine itself.
 * **Strict 1:1 Rule Mapping:** Structure `.feature` files using `Rule:` blocks that mirror the rules discovered in the discovery map.
-* **Downstream Handoff:**
-  * Package formulated `.feature` files into task specifications for Workers (`test-driven-development`).
-  * Use the formulated scenario checklist during `spec-qualification` to audit test coverage in the Worker's diff.
+* **Downstream Handoff:** Hand off formulated `.feature` files as executable acceptance criteria for automated test implementation and review verification.
 
 ---
 

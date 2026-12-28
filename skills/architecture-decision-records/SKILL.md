@@ -104,8 +104,8 @@ id: "ADR-XXX"
 status: "accepted" # accepted | superseded | deprecated
 date: "YYYY-MM-DD"
 tags: [architecture, decision, subsystem-name]
-generated: { by: "human:sirius", at: "YYYY-MM-DDTHH:MM:SSZ" }
-verified: { by: "human:sirius", at: "YYYY-MM-DDTHH:MM:SSZ" }
+generated: { by: "<producer>/<model>|human:<id>", at: "YYYY-MM-DDTHH:MM:SSZ" }
+verified: { by: "process:<gate-id>|human:<id>", at: "YYYY-MM-DDTHH:MM:SSZ" } # omit while status is draft
 supersedes: "" # optional string or list, e.g. "ADR-001" or ["ADR-010", "ADR-013"]
 superseded_by: "" # optional, set when superseded
 ---
