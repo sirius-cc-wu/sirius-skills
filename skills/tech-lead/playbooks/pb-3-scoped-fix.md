@@ -22,3 +22,4 @@
 4. **CI & Gate 3 Verification**
    - Monitor PR checks and confirm a clean test run.
    - Pass the cross-cutting Gate 3 check (see `SKILL.md`) whenever a runtime verification harness exists or before cutting any release tag.
+   - After merge, run the post-merge 3-lens smell triage per Cross-Cutting Practice #5 in [SKILL.md](../SKILL.md).

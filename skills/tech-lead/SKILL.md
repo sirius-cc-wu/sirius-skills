@@ -120,6 +120,11 @@ At an applicable Gate 1 that has not been bypassed under existing policy, check 
   - **Doc-local / rule-local aids (no subsystem tag):** `SSD-1..n`, `OC-1..n`, and `Ex 1.1..` (scoped inside its parent rule).
 - Never invent single-letter subsystem aliases (e.g., `D1`), never use `R*` inside `docs/architecture/`, and never copy non-conforming legacy prefixes from older docs when authoring new specs.
 
+### 5. Pre-Feature & Post-Merge Smell Triage
+- **Pre-feature (`PB-1` / `PB-2`):** Run a quick read-only `design-smell` check on target modules before coding; offer a precursor **PB-9** (`Mode B -> A`) only when concrete debt (God module, cycle, missing DI seam) blocks clean work.
+- **Post-merge (every merged code PR; skip docs-only PRs):** Run a quick read-only 3-lens triage (`code-smell`, `design-smell`, `test-design`) on the merged diff; fast-exit with a 1-line clean note when no real threshold fires.
+- **Strict PR separation:** Keep production refactors (`code-smell` / `design-smell`, **PB-9**, existing tests frozen) and test-suite cleanups (`test-design`, production `src/` frozen) in separate PRs — never edit the ruler and the subject in the same PR.
+
 ---
 
 ## Workflow
