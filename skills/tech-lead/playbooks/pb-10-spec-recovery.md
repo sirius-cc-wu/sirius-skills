@@ -8,7 +8,7 @@
 1. **Pin Baseline, Subsystem Slice & Isolated Worktree (Zero Code Changes)**
    - Scope each recovery PR to one bounded subsystem/module slice (rather than whole-repo in one pass) so operator decision rounds and PR reviews remain tractable.
    - Record exact baseline revision (`git rev-parse HEAD`), target subsystem/module boundaries, exclusions, and named decision owner (operator).
-   - Select target artifacts under the 4-layer taxonomy (`ADR-013`): `docs/requirements/<module-id>.md`, `docs/architecture/<subsystem>.md`, optional concise `docs/decisions/adr-XXX-<slug>.md`, and mandatory `docs/verification/conformance-<module-id>.md`.
+   - Select target artifacts under the 4-layer taxonomy (`ADR-016`): `docs/requirements/<module-id>.md`, `docs/architecture/<subsystem>.md`, optional concise `docs/decisions/adr-XXX-<slug>.md`, and mandatory `docs/verification/conformance-<module-id>.md`.
    - Provision isolated worktree via `bun scripts/worktree.ts create docs/recover-<slug> [base]`.
    - **Constraint:** Zero production code edits; defects and conformance gaps become prioritized follow-up tasks (**PB-1**, **PB-3**, **PB-5**, or **PB-9**).
 
